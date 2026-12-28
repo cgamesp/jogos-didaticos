@@ -21,7 +21,7 @@ const RANK = [[0, 'Trainee'], [3, 'Trainee em destaque'], [8, 'Rookie'], [16, 'I
 const POS = [[13, 27], [34, 17], [56, 26], [79, 17], [88, 49], [66, 58], [42, 51], [16, 68], [48, 85]], POSM = [[27, 7], [73, 14.5], [27, 23.5], [73, 31.5], [27, 41], [73, 49], [27, 58], [73, 66.5], [42, 84]];
 const CAB = { liso: 'Liso', totos: 'Totós', bob: 'Curto pelo queixo', rabo: 'Rabo de cavalo', coques: 'Coques', curto: 'Curtinho' }, CORC = { '#2b0b3a': 0, '#7a3b14': 0, '#ffb52e': 0, '#ff5fa2': 10, '#3a3df0': 10, '#7a4be0': 12, '#e4002b': 12, '#7fd8ff': 15 },
   ROUP = { uniforme: ['Uniforme', 0], morango: ['Morango', 15], punk: ['Punk', 20], sol: ['Raio de sol', 20], lilas: ['Lilás', 25], galaxia: ['Galáxia', 35], festa: ['Festa', 40], noite: ['Noite', 50], dourado: ['Dourado', 60], diamante: ['Diamante', 90] }, ACES = { nada: ['Nenhum', 0], laco: ['Laço', 10], estrela: ['Estrela', 12], micro: ['Microfone', 15], oculos: ['Óculos', 20], fones: ['Auscultadores', 25], gato: ['Orelhas de gato', 30], borboleta: ['Borboleta', 35], coroa: ['Coroa', 50], aureola: ['Auréola', 70] }, LUZ = { '#7fd8ff': 0, '#ffe14a': 8, '#ff8fc0': 8, '#c9a6ff': 12, '#ff8a3c': 12 };
-const novo = () => ({ v: 1, nome: '', grupo: '', av: { hair: 'liso', hc: '#2b0b3a', fit: 'uniforme', acc: 'nada', skin: 0, ls: '#7fd8ff' }, h: 0, own: [], lv: {}, st: {}, fin: 0, dia: '', dias: 0, tot: 0, prize: '', som: 1, run: null, at: 1, nv: NN, sh: [0, 0, 0], prem: PREM.map(x => ({ ...x })), vales: [], seg: 0, pin: '', ja: {}, bu: 0, bc: 0, pres: null });
+const novo = () => ({ v: 1, revisoes: {}, sessoes: {}, casa: null, roupaBoba: false, nome: '', grupo: '', av: { hair: 'liso', hc: '#2b0b3a', fit: 'uniforme', acc: 'nada', skin: 0, ls: '#7fd8ff' }, h: 0, own: [], lv: {}, st: {}, fin: 0, dia: '', dias: 0, tot: 0, prize: '', som: 1, run: null, at: 1, nv: NN, sh: [0, 0, 0], prem: PREM.map(x => ({ ...x })), vales: [], seg: 0, pin: '', ja: {}, bu: 0, bc: 0, pres: null });
 // Progresso guardado quando havia 4 níveis: passa para os 6 sem perder nada.
 const cifra = (t, sal) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of sal + t.trim().normalize('NFC')) { const k = c.codePointAt(0); a = Math.imul(a ^ k, 2654435761); b = Math.imul(b ^ k, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 const fecho = t => { const sal = Math.random().toString(36).slice(2, 10); return `#${sal}#${cifra(t, sal)}`; }, PASS = '#0xhs3oc4#19w3uncxeza', abreCom = t => { const [, sal, m] = (S.pin || PASS).split('#'); return cifra(t, sal) === m; }; // PASS = marca da password dos pais; S.pin, se a mudarem neste aparelho
@@ -57,13 +57,189 @@ const mapa = () => {
   M.querySelectorAll('.loc').forEach(b => b.onclick = () => local(+b.dataset.i));
 };
 const botao = (t, f, c = 'bt1') => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; b.onclick = () => f(); return b; };
+
+/* Treino do Boba. O histórico é limitado e não guarda respostas nem enunciados. */
+const intervalos = [1, 3, 7, 14];
+const diaLocal = () => {
+  const d = new Date();
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+};
+const regista = (id, titulo, dif, erros, pistas) => {
+  const a = S.revisoes[id] ||= { fase: 0, ult: [] };
+  const limpa = !erros && !pistas, dia = diaLocal();
+  a.nome = titulo; a.dif = dif;
+  a.ult = [...a.ult.slice(-9), +limpa];
+  if (!limpa || !a.dia || dia >= a.dia) {
+    a.fase = limpa && a.dia ? Math.min(3, a.fase + 1) : 0;
+    a.dia = dia + intervalos[a.fase];
+  }
+  const i = id[0], log = S.sessoes[i] ||= [];
+  log.push({ id, limpa, erros, pistas, dia });
+  if (log.length > 40) log.shift();
+};
+const taxa = l => Math.round(100 * l.filter(x => x.limpa).length / l.length);
+const relatorio = () => {
+  const dia = diaLocal();
+  return `<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:900">Treino do Boba · evolução e revisões</summary>
+  <p>Acertos à primeira sem pistas nos últimos 10 exercícios de cada matéria. A evolução compara dois grupos de 10, em pontos percentuais. Contagem iniciada com esta atualização.</p>
+  ${LOC.slice(0,8).map(({t}, k) => {
+    const l = S.sessoes[k+1] || [], u = l.slice(-10);
+    if (!u.length) return `<p><b>${t}</b> · Sem registos recentes.</p>`;
+    const delta = l.length >= 20 ? taxa(u) - taxa(l.slice(-20,-10)) : null;
+    const ids = [...new Set(l.map(x => x.id))];
+    const erros = ids.map(id => [id, l.filter(x => x.id === id && x.erros).length])
+      .filter(x => x[1] >= 2).sort((a,b) => b[1]-a[1]).slice(0,3);
+    const prox = Math.min(...Object.keys(S.revisoes).filter(id => +id[0] === k+1).map(id => S.revisoes[id].dia));
+    return `<div class="dica"><b>${t}</b><p>${taxa(u)}% de acertos autónomos (${u.length}/10 observações) · ${delta === null ? 'A recolher dados para comparar' : (delta>0?'+':'')+delta+' p.p.'}</p>
+    <p>Com pistas: ${u.filter(x=>x.pistas).length} · Com erros: ${u.filter(x=>x.erros).length} · Revisão: ${prox<=dia?'hoje':new Date(prox*86400000).toLocaleDateString('pt-PT',{timeZone:'UTC'})}</p>
+    ${erros.length ? `<p>Dificuldades repetidas nos últimos ${l.length} exercícios: ${erros.map(([id,n])=>esc(S.revisoes[id].nome)+' ('+n+'×)').join(', ')}.</p>` : ''}</div>`;
+  }).join('')}</details>`;
+};
+const devidas = () => Object.values(S.revisoes).filter(a => a.dia <= diaLocal()).length;
+const planoBoba = () => {
+  const dia = diaLocal(), lista = [];
+  for (let i=1;i<=8;i++) for (const g of ['p','c','l']) X.I[i][g].forEach((_,k)=>{
+    const id = i+g+k, [n,b,nome] = visto(id), a = S.revisoes[id];
+    if (!a && !n && (g !== 'p' || (!feitos(i) && i!==proxima()[0] && i!==1 && !Object.keys(S.st).some(x=>+x[0]===i)))) return;
+    const p = a ? X.sum(a.ult)/a.ult.length : n ? b/n : .65;
+    const atraso = a ? dia-a.dia : null;
+    const prioridade = (atraso !== null && atraso>=0 ? 8+Math.min(15,atraso) : a ? -2 : 0)
+      + (1-p)*5 + Math.random()*.4;
+    const base = a?.dif || nivelDif(i);
+    const dif = g==='l' ? 3 : Math.min(3,Math.max(1,base+(p<.6?-1:p>.85 && (a?.ult.length||n)>=2?1:0)));
+    lista.push({q:[i,g,k,dif], prioridade, nome:a?.nome||nome||LOC[i-1].t, p, atraso});
+  });
+  return lista.sort((a,b)=>b.prioridade-a.prioridade).slice(0,5);
+};
+const treino = () => {
+  if (S.run) return aviso('Termina ou larga primeiro a partida que tens a meio.');
+  const plano = planoBoba(), a = plano[0];
+  const d = janela(`<div class="cab"><div style="width:92px">${A.boba()}</div><h2>Treino do Boba</h2></div>
+    <p>${a.atraso!==null && a.atraso>=0?'Está na hora de rever':a.p<.6?'Vamos praticar juntos':'Vamos começar por'} <b>${esc(a.nome)}</b>. Preparei cinco desafios para ti! ${S.roupaBoba?'':'Resolve os cinco para ganhares o conjunto Aurora.'}</p>
+    <ol>${plano.map(x=>`<li>${esc(x.nome)} · ${GRAU[x.q[3]]}</li>`).join('')}</ol>
+    <p>Se precisares de ajuda, pede uma pista. Voltamos a treinar amanhã. Quando acertares à primeira nas revisões, espaçamos os treinos para 3, 7 e 14 dias.</p><div class="acoes"></div>`);
+  d.querySelector('.acoes').append(botao('Começar treino',()=>comeca({k:'boba',i:plano[0].q[0],q:plano.map(x=>x.q)})));
+};
+
+
+/* Casa da Estrela. Só os índices das peças viajam no convite. */
+const decor = [
+  ['Paredes',['Rosa',0],['Menta',0],['Lilás',0],['Noite',4]],
+  ['Descanso',['Livre',0],['Cama',0],['Sofá',3],['Cama real',25]],
+  ['Parede',['Livre',0],['Póster',1],['Néon',6],['Troféus',20]],
+  ['Trabalho',['Livre',0],['Secretária',2],['Computador',8],['Consola',15],['Estúdio',45]],
+  ['Companhia',['Livre',0],['Gato',5],['Lulu',12],['Coelho',30]],
+  ['Música',['Livre',0],['Guitarra',10],['Teclado',18]],
+  ['Vista',['Cidade',0],['Piscina',35],['Mansão',60]]
+];
+const conquistas = () => Object.values(S.st).filter(v=>v[1]>0).length;
+const pecas = decor.flatMap(l=>l.slice(1).filter(x=>x[1])).sort((a,b)=>a[1]-b[1]);
+const quarto = ([cor,cama,arte,mesa,pet,mus,vista]) => {
+  const [parede,chao,tinta] = [['#ffd3e8','#ffa9ae','#fa6ca8'],['#cdfbee','#94d7da','#22bfae'],['#e3dbff','#c6a9f6','#9974ee'],['#525497','#7676bd','#ea6fc0']][cor];
+  const r = (x,y,w,h,c,b=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${b}" fill="${c}"/>`;
+  const o = (x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`;
+  const repete = (n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const ouro='#ffdc59', noite='#432859', gelo='#fff9ff';
+  return `<svg role="img" aria-label="Casa da Estrela" viewBox="0 0 600 348" style="display:block;width:100%;border:var(--b);border-radius:18px;margin:12px 0">
+  <defs><linearGradient id="ceu" x2="0" y2="1"><stop stop-color="#6853c9"/><stop offset="1" stop-color="#ffafba"/></linearGradient></defs>
+  <g stroke="#391c50" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  ${r(-3,-3,606,238,parede)}${r(-3,232,606,120,chao)}
+  <path stroke-opacity=".15" d="M0 266H600M0 305H600${repete(9,i=>`M${i*70} 232l${(i-4)*14} 120`)}"/>
+  ${r(-4,219,610,15,gelo)}
+  ${r(191,35,218,156,gelo,17)}${r(201,45,198,136,'url(#ceu)',10)}
+  <g stroke="none">${o(342,79,20,20,'#fff5b4')+o(334,72,17,17,'#8962c9')}
+  ${repete(17,i=>o(213+(i*43)%174,54+i*29%51,2,2,gelo))}
+  ${repete(9,i=>{const y=104+i*23%37;return r(203+i*21,y,24,177-y,i%2?'#644893':'#473a80',0)+repete(3,j=>r(208+i*21,y+6+j*10,8,4,ouro,0))})}</g>
+  ${vista===2?`<path fill="#fff3cf" d="M210 169V117l34-29 34 29v52z"/><path fill="${tinta}" d="M202 118l42-39 42 39z"/>${r(232,130,24,35,noite)}`:''}
+  ${vista?`${r(202,148,196,32,'#59e3fb')}<path stroke="white" d="M218 165h34m16 6h52m12-11h42"/><path fill="none" d="M342 166v-22q0-12 9-9m9 31v-22q0-12 9-9"/>`:''}
+  <path d="M300 45v136M201 109h198" stroke="white" stroke-width="7"/>
+  <path fill="none" d="M0 5Q100 61 201 5Q300 61 399 5Q500 61 600 5"/>
+  ${repete(15,i=>o(20+40*i,16+22*Math.sin(Math.PI*(i%5+.5)/5),6,8,i%2?ouro:gelo))}
+  ${o(295,293,151,43,tinta)+o(295,290,137,35,'#fff0cf')}
+  ${arte===1?`${r(58,55,78,97,gelo)}${r(65,62,64,83,tinta)}<svg x="68" y="65" width="58" height="77">${A.gente(A.IDOLS[0].o)}</svg>`:arte===2?`${r(32,66,128,65,noite,20)}<text x="96" y="111" text-anchor="middle" stroke="#ff80ca" fill="white" font-size="32" font-weight="900">★ POP</text>`:arte===3?`${r(26,133,138,10,gelo)}${repete(3,i=>`<g transform="translate(${39+i*42} 86)"><path fill="${[ouro,'#eee0ff','#ffa668'][i]}" d="M0 0h29q0 26-11 28v10h9v8H2v-8h9V28Q0 26 0 0Z"/></g>`)}`:''}
+  ${cama?`${r(19,181,165,83,tinta,22)}${r(26,251,150,20,noite)}${r(33,192,64,35,gelo,14)}${r(104,192,64,35,ouro,14)}${r(12,219,180,40,cama===2?'#a698fa':tinta,13)}
+  ${cama===2?r(8,203,26,54,gelo,12)+r(169,203,26,54,gelo,12):r(55,218,102,40,'#ffe9fa',7)}
+  ${cama===3?'<path fill="#ffdb59" d="M71 181l-6-27 21 13 14-22 14 22 21-13-6 27z"/>':''}`:''}
+  ${mesa?`${r(433,198,15,67,gelo)+r(559,198,15,67,gelo)+r(424,190,159,16,tinta)}
+  ${mesa>1?`${r(496,167,13,22,noite)+r(459,121,88,58,noite)+r(465,127,76,45,'#9af6ff')}
+  <path d="M476 149h9l5-12 8 25 8-20 6 7h18" stroke="${tinta}" fill="none"/>
+  ${mesa===3?r(469,171,66,20,gelo,10)+o(484,181,4,4,tinta)+o(521,181,4,4,noite):mesa===4?[428,551].map(x=>r(x,140,26,49,noite)+o(x+13,172,9,9,ouro)+o(x+13,151,5,5,tinta)).join(''):''}`:r(450,175,59,15,ouro)+r(456,164,45,11,gelo)}`:''}
+  ${mus===1?`<g transform="translate(397 247) rotate(16)">${r(-7,-88,14,86,ouro)+r(-11,-98,22,25,tinta)}<path fill="${tinta}" d="M-15-9Q-25-38 0-33Q25-38 15-9C52 29-52 29-15-9Z"/>${o(0,-6,9,9,noite)}</g>`:mus===2?`<path stroke-width="7" d="M435 279l88 51m-88 0 88-51"/>${r(414,263,133,30,gelo)}${repete(11,i=>r(420+i*11,264,5,15,noite,0))}`:''}
+  ${pet?`<g transform="translate(212 287)" fill="${pet===1?'#ffc078':gelo}">
+  ${o(0,8,24,18,gelo)}${pet===3?o(-13,-30,8,23,gelo)+o(13,-30,8,23,gelo):'<path d="M-25-8l3-32 19 17h6l19-17 3 32Z"/>'}
+  <ellipse cy="-10" rx="28" ry="23"/>${o(-11,-12,2,3,noite)+o(11,-12,2,3,noite)+o(0,-5,3,2,tinta)}
+  <path fill="none" d="M-7 0q4 6 7 0q4 6 7 0"/></g>`:''}
+  <svg x="250" y="154" width="108" height="154" stroke="none">${A.gente(A.IDOLS[1].o)}</svg>
+  </g></svg>`;
+};
+
+
+const validaCasa = v => Array.isArray(v) && v.length===decor.length && v.every((x,i)=>Number.isInteger(x)&&x>=0&&x<decor[i].length-1);
+const casa = (visita=null) => {
+  const n = conquistas(), prox = pecas.find(x=>x[1]>n);
+  const v = visita || (validaCasa(S.casa)?S.casa.slice():[0,1,0,0,0,0,0]);
+  const d = janela(`<h2>${visita?'Visita à Casa da Estrela':'Casa da Estrela'}</h2>
+  ${visita?'<p>Estás a ver uma fotografia da decoração. A tua casa fica igual.</p>':`<p><b>${n} tipos de desafio</b> resolvidos à primeira e sem pistas. Decorar é grátis!</p>`}
+  <div id="vistaCasa"></div><div id="moveis"></div>`);
+  const mostra = () => {
+    $('vistaCasa').innerHTML = quarto(v);
+    if(visita) return;
+    d.querySelectorAll('[data-peca]').forEach(b=>{
+      const [i,j]=b.dataset.peca.split('-').map(Number), sim=v[i]===j;
+      b.setAttribute('aria-pressed',String(sim));
+      b.style.background=sim?'#ffe14a':b.disabled?'#f4eff9':'white';
+    });
+  };
+  if(!visita){
+    const zona = $('moveis');
+    zona.innerHTML=`<p>${prox?`A seguir: <b>${prox[0]}</b> · ${n}/${prox[1]} tipos. Os números indicam quantos precisas de dominar.`:'Já tens todas as peças!'}</p>
+      <div id="opcoes" style="display:grid;gap:8px;margin-top:12px"></div>
+      <div class="acoes" id="convite"></div><p id="avisoCasa" role="status"></p>
+      <input type="text" aria-label="Ligação de visita" readonly hidden id="linkCasa">`;
+    decor.forEach(([grupo,...itens],i)=>{
+      const linha=document.createElement('div');
+      linha.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:5px';
+      linha.innerHTML=`<b style="min-width:106px">${grupo}</b>`;
+      itens.forEach(([nome,min],j)=>{
+        const b=botao(nome+(min>n?' · '+min:''),()=>{
+          v[i]=j; S.casa=v.slice(); grava(); mostra(); $('linkCasa').hidden=true;
+          $('avisoCasa').textContent=falha?'Não foi possível guardar neste aparelho.':'Decoração guardada.';
+        },'bt2');
+        b.disabled=min>n; b.dataset.peca=i+'-'+j;
+        b.style.cssText='font-size:14px;padding:6px 10px;min-height:40px;color:#391c50';
+        linha.append(b);
+      });
+      $('opcoes').append(linha);
+    });
+    $('convite').append(botao('Copiar convite para visitar',async()=>{
+      const link=$('linkCasa'), aviso=$('avisoCasa');
+      link.value=location.origin+location.pathname+'#casa='+v.join('');
+      link.hidden=false; link.select();
+      try { await navigator.clipboard.writeText(link.value); aviso.textContent='Convite copiado. Só inclui a decoração atual.'; }
+      catch { aviso.textContent='Copia esta ligação. Só inclui a decoração atual.'; }
+    },'bt2'));
+  }
+  mostra();
+};
+const visitaCasa = () => {
+  if(!/^#casa=\d{7}$/.test(location.hash) || D.open || !$('jogo').hidden) return;
+  const v=location.hash.slice(6).split('').map(Number);
+  if(validaCasa(v)) casa(v);
+};
+
+
+A.FIT.boba = ['#52efd6','#452174','#ffcd46'];
 const inicio = () => {
   document.body.classList.remove('jogar'); document.body.style.background = ''; $('jogo').hidden = true; $('mapa').hidden = $('fala').hidden = $('topo').hidden = false; $('cor').textContent = S.h; $('fboba').innerHTML = A.boba();
   const n = faixas().length, [nx, nn] = proxima(), b = []; let t; const tudo = nx === 9 && S.sh[2] && nn === 2;
   if (!S.nome) { t = 'O DJ Baralha baralhou a canção nova e espalhou as 8 faixas pela cidade. O concerto é já a seguir! Só quem pensa bem as consegue recuperar.'; b.push(botao('Começar', boas)); }
   else if (S.pres) { t = `<b>Recebeste ${X.N(S.pres.n)} ${S.pres.n === 1 ? 'coração' : 'corações'} de presente!</b>${S.pres.m ? ` ${esc(S.pres.m)}` : ''}`; b.push(botao('Boa!', () => { S.pres = null; grava(); som('uau'); confete(40); inicio(); })); }
-  else if (S.run) { t = S.run.k === 'dia' ? `<b>${esc(S.nome)}</b>, ficaste a meio da missão do dia, no desafio ${S.run.s + 1} de ${S.run.q.length}.` : S.run.k === 'livre' ? `<b>${esc(S.nome)}</b>, tens um ensaio livre a meio: ${LOC[S.run.i - 1].n}.` : `<b>${esc(S.nome)}</b>, ficaste a meio: ${S.run.k === 'fim' ? SHOW[S.run.sh].n : `${LOC[S.run.i - 1].n}, nível ${NIV[S.run.l - 1]}`}, desafio ${S.run.s + 1} de ${S.run.q.length}.`; b.push(botao('Continuar', joga), botao('Largar', () => { S.run = null; grava(); inicio(); }, 'bt2')); }
+  else if (S.run) { t = S.run.k === 'boba' ? `Treino do Boba · desafio ${S.run.s+1} de 5.` : S.run.k === 'dia' ? `<b>${esc(S.nome)}</b>, ficaste a meio da missão do dia, no desafio ${S.run.s + 1} de ${S.run.q.length}.` : S.run.k === 'livre' ? `<b>${esc(S.nome)}</b>, tens um ensaio livre a meio: ${LOC[S.run.i - 1].n}.` : `<b>${esc(S.nome)}</b>, ficaste a meio: ${S.run.k === 'fim' ? SHOW[S.run.sh].n : `${LOC[S.run.i - 1].n}, nível ${NIV[S.run.l - 1]}`}, desafio ${S.run.s + 1} de ${S.run.q.length}.`; b.push(botao('Continuar', joga), botao('Largar', () => { S.run = null; grava(); inicio(); }, 'bt2')); }
   else { t = tudo ? `Fizeste tudo! És <b>${rank()}</b>. Continua a ganhar corações no ensaio livre de qualquer local.` : nx === 9 ? `<b>${SHOW[nn].n}!</b> ${['Já há faixas suficientes para o primeiro concerto.', 'As 8 faixas estão juntas. A sala está cheia!', 'Tens o nível Rookie em todo o lado. Chegou a grande noite!'][nn]}` : !n ? `<b>${esc(S.nome)}</b>, o grupo ${esc(S.grupo)} conta contigo! Vamos recuperar a primeira faixa? Podes seguir a linha ou escolher outro local.` : `${S.sh[2] ? 'A canção está salva!' : `Já temos <b>${n} de 8 faixas</b>.`} Próxima paragem: ${LOC[nx - 1].n}, nível ${NIV[nn]}.`; b.push(botao(tudo ? 'Ver a Arena' : nx === 9 ? 'Ir para a Arena' : `Ir: ${LOC[nx - 1].n}`, () => local(nx))); if (S.tot >= 6 && S.dia !== hoje()) b.push(botao('Missão do dia', missao, 'bt2')); }
+  if (S.nome) {
+    b.push(botao('Casa da Estrela', () => casa(), 'bt2'));
+    if (!S.run) b.push(botao('Treino do Boba'+(devidas()?' · '+devidas()+' a rever':''), treino,'bt2'));
+  }
   $('ftxt').innerHTML = t; $('fbts').replaceChildren(...b); mapa(); pintaBonus();
 };
 
@@ -114,7 +290,7 @@ const cancao = () => {
   const b = botao('Tocar', () => { if (A.canta.a) { A.canta.para(); b.textContent = 'Tocar'; pads.forEach(p => p.classList.remove('bate')); } else if (A.canta.toca(on, pulso)) b.textContent = 'Parar'; }); b.disabled = !f.length; const m = botao(S.som ? 'Desligar sons do jogo' : 'Ligar sons do jogo', () => { S.som = S.som ? 0 : 1; grava(); m.textContent = S.som ? 'Desligar sons do jogo' : 'Ligar sons do jogo'; }, 'bt2'); d.querySelector('.acoes').append(b, m);
 };
 const camarim = () => {
-  const top = D.scrollTop, tem = k => S.own.includes(k), G = [['Cabelo', 'hair', Object.entries(CAB).map(([k, n]) => [k, n, 0])], ['Cor do cabelo', 'hc', Object.entries(CORC).map(([k, p]) => [k, '', p, k])], ['Roupa', 'fit', Object.entries(ROUP).map(([k, [n, p]]) => [k, n, p, A.FIT[k][0]])], ['Acessório', 'acc', Object.entries(ACES).map(([k, [n, p]]) => [k, n, p])], ['Lightstick', 'ls', Object.entries(LUZ).map(([k, p]) => [k, '', p, k])], ['Tom de pele', 'skin', A.PELE.map((c, k) => [k, '', 0, c])]];
+  const top = D.scrollTop, tem = k => S.own.includes(k), G = [['Cabelo', 'hair', Object.entries(CAB).map(([k, n]) => [k, n, 0])], ['Cor do cabelo', 'hc', Object.entries(CORC).map(([k, p]) => [k, '', p, k])], ['Roupa', 'fit', Object.entries(S.roupaBoba ? {...ROUP, boba:['Aurora',0]} : ROUP).map(([k, [n, p]]) => [k, n, p, A.FIT[k][0]])], ['Acessório', 'acc', Object.entries(ACES).map(([k, [n, p]]) => [k, n, p])], ['Lightstick', 'ls', Object.entries(LUZ).map(([k, p]) => [k, '', p, k])], ['Tom de pele', 'skin', A.PELE.map((c, k) => [k, '', 0, c])]];
   const d = janela(`<h2>Camarim</h2><p>Tens <b>${S.h} corações</b>. Ganhas mais a resolver desafios.</p><div class="cam" style="margin-top:14px"><div>${A.gente(S.av)}<p style="text-align:center;margin-top:8px"><b>${esc(S.nome || 'Estrela')}</b><br>${rank()}${S.grupo ? `, ${esc(S.grupo)}` : ''}</p></div><div>${G.map(([t, k, l]) => `<h3>${t}</h3><div class="its">${l.map(([v, n, p, c], j) => { const id = k + ':' + v, ok = !p || tem(id); return `<button type="button" data-k="${k}" data-j="${j}" aria-pressed="${S.av[k] === v}" ${!ok && S.h < p ? 'style="opacity:.6"' : ''} aria-label="${t} ${n || j + 1}${ok ? '' : `, custa ${p} corações`}">${c ? `<span class="cr0" style="background:${c}"></span>` : ''}${n}${ok ? '' : ` <em>${p} ♥</em>`}</button>`; }).join('')}</div>`).join('')}<p id="cmsg" role="status" style="margin-top:14px"></p></div></div>`, inicio); D.scrollTop = top;
   d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const g = G.find(x => x[1] === b.dataset.k), [v, , p] = g[2][+b.dataset.j], id = g[1] + ':' + v; if (p && !tem(id)) { if (S.h < p) { $('cmsg').textContent = `Faltam-te ${p - S.h} corações para isto.`; som('no'); return; } S.h -= p; S.own.push(id); som('ok'); } S.av[g[1]] = v; grava(); camarim(); });
 };
@@ -136,7 +312,7 @@ const entraPais = () => { const d = janela(`<h2>Só para os pais</h2>${campo('pi
 const pais = () => {
   const ag = i => Object.entries(S.st).filter(([k]) => k[0] === String(i)).reduce((a, [, v]) => [a[0] + v[0], a[1] + v[1]], [0, 0]), fr = Object.entries(S.st).filter(([, v]) => v[0] >= 2 && v[1] / v[0] < .6).sort((a, b) => a[1][1] / a[1][0] - b[1][1] / b[1][0]).slice(0, 4);
   const d = janela(`<h2>Para os pais</h2><p>${S.tot} problemas resolvidos${S.dias ? `, ${S.dias} ${S.dias === 1 ? 'missão do dia feita' : 'missões do dia feitas'}` : ''}. A barra mostra a percentagem acertada à primeira e sem pistas.</p><h3>Por matéria</h3><div class="tab">${LOC.slice(0, 8).map((l, k) => { const [n, f] = ag(k + 1), p = n ? Math.round(f / n * 100) : 0; return `<div><b>${l.n}</b><span class="bb"><i style="width:${p}%"></i></span><span>${n ? p + '%' : '–'}</span><small>${l.t}. ${feitos(k + 1)} de ${NN} níveis, ${n} ${n === 1 ? 'problema' : 'problemas'}.</small></div>`; }).join('')}</div>${fr.length ? `<h3>Onde vale a pena ajudar</h3><ul class="cl">${fr.map(([k, v]) => `<li>${esc(v[2])} (${LOC[k[0] - 1].n}): ${v[1]} de ${v[0]} à primeira</li>`).join('')}</ul>` : ''}
-  <h3>Dar corações</h3><p>Ela tem agora <b id="dtem"></b>. Os que der somam-se logo e não contam para o bónus.</p><label class="t" for="dn">Quantos corações</label><input type="text" id="dn" inputmode="numeric" maxlength="6" autocomplete="off"><label class="t" for="dm">Mensagem para ela (opcional)</label><input type="text" id="dm" maxlength="100" autocomplete="off"><p id="dmsg" role="status"></p><div class="acoes" id="da"></div>
+  ${relatorio()}<h3>Dar corações</h3><p>Ela tem agora <b id="dtem"></b>. Os que der somam-se logo e não contam para o bónus.</p><label class="t" for="dn">Quantos corações</label><input type="text" id="dn" inputmode="numeric" maxlength="6" autocomplete="off"><label class="t" for="dm">Mensagem para ela (opcional)</label><input type="text" id="dm" maxlength="100" autocomplete="off"><p id="dmsg" role="status"></p><div class="acoes" id="da"></div>
   <h3>Loja de prémios</h3><p>Os preços são em corações. Ela ganha cerca de ${POR_HORA} por hora de jogo, e tem um bónus: os primeiros ${BON.v} corações que ganhar valem outros ${BON.v}. O seguinte fica disponível ${BON.h} horas depois de receber o último.${S.seg > 1800 ? ` Até agora, ela jogou cerca de ${X.N(Math.round(S.seg / 360) / 10)} horas.` : ''}</p><div id="lj"></div><p id="lmsg" role="status"></p><div class="acoes" id="la"></div><div id="lv"></div>
   <h3>Tesouro secreto</h3><p>Só aparece no ecrã quando ela der o Grande Concerto, o último dos três.</p><div id="pz"></div>
   <h3>Password</h3><p>Esta página só abre com a sua password, sempre que alguém carrega em "Pais".</p><p id="pinr" role="status"></p><div class="acoes" id="pna"></div>
@@ -180,7 +356,7 @@ const maisLivre = () => { const r = S.run, ult = r.q.slice(-6).filter(q => q[1] 
 const joga = (rep) => {
   const r = S.run; if (!r) return inicio(); document.querySelectorAll('.conf').forEach(c => c.remove()); const G0 = gera(r.q[r.s]), { id, ch } = G0, [i, g, k, d] = r.q[r.s] = G0.q, L = LOC[i - 1], semC = repetido(r) ? 'nivel' : G0.novo ? '' : 'exercicio', lenda = r.k === 'nivel' && r.l === NN, t0 = Date.now(); contaB = !semC; grava();
   document.body.classList.add('jogar'); document.body.style.background = L.c; ['mapa', 'fala', 'topo'].forEach(x => $(x).hidden = true); const J = $('jogo'); J.hidden = false;
-  const rot = r.k === 'nivel' ? `${L.n}, nível ${NIV[r.l - 1]}` : r.k === 'dia' ? `Missão do dia: ${L.n}` : r.k === 'fim' ? `${SHOW[r.sh].n}, ${r.sh === 2 ? 'cofre' : 'cadeado'} ${r.s + 1} de ${r.q.length}: ${L.n}` : `Ensaio livre: ${L.n}, ${GRAU[d]}`;
+  const rot = r.k === 'boba' ? `Treino do Boba · ${r.s+1}/5 · ${L.n}` : r.k === 'nivel' ? `${L.n}, nível ${NIV[r.l - 1]}` : r.k === 'dia' ? `Missão do dia: ${L.n}` : r.k === 'fim' ? `${SHOW[r.sh].n}, ${r.sh === 2 ? 'cofre' : 'cadeado'} ${r.s + 1} de ${r.q.length}: ${L.n}` : `Ensaio livre: ${L.n}, ${GRAU[d]}`;
   J.innerHTML = `<div class="barra"><button type="button" class="sair" aria-label="Sair para o mapa">✕</button><div class="pass" role="img" aria-label="Desafio ${r.s + 1}${r.k === 'livre' ? '' : ` de ${r.q.length}`}">${r.k === 'livre' ? `<b>${r.s} ${r.s === 1 ? 'resolvido' : 'resolvidos'} neste ensaio</b>` : r.q.map((_, j) => `<i class="${j < r.s ? (r.p[j] ? 'f' : 'm') : j === r.s ? 'a' : ''}"></i>`).join('')}</div><span class="cor" style="display:flex;gap:5px;background:#fff;border:var(--b);border-radius:99px;padding:4px 14px;font-weight:900">♥ <span id="c2">${S.h}</span></span></div><div class="bon" id="bon2"><i></i><b></b><small></small></div>
   <article class="cart"><p class="onde">${rot}${semC === 'nivel' ? ' (já concluído, não dá corações)' : ''}</p>${ch.w.k === 'steps' || /DJ Baralha/.test(ch.x) ? `<div class="djt">${A.gente(A.DJ)}</div>` : ''}<h2 tabindex="-1" id="tit">${ch.t}</h2><div class="enun">${ch.x}</div>${ch.fig || ''}<div class="mec"></div><div class="acoes" id="ac"></div><div id="dic"></div><div id="res" aria-live="polite"></div><canvas id="rasc" hidden aria-label="Rascunho para desenhar"></canvas></article>`;
   scrollTo(0, 0); const W = window.Mec(ch.w, J.querySelector('.mec')); const ac = $('ac'); let err = 0, pis = 0, fim = 0;
@@ -191,9 +367,12 @@ const joga = (rep) => {
   const caixa = (c, t, m, bts, ex) => { const R0 = $('res'); R0.innerHTML = `<div class="res ${c}"><h3>${t}</h3><p>${m}</p>${ex ? `<div class="expl">${ex}</div>` : ''}<div class="acoes"></div></div>`; R0.querySelector('.acoes').append(...bts); if (!bts.length) R0.querySelector('.acoes').remove(); R0.firstChild.scrollIntoView({ block: 'nearest', behavior: mov ? 'smooth' : 'auto' }); };
   const verifica = () => {
     if (fim) return; const z = W.check(); if (z.vazio) { caixa('nao', 'Ainda falta', z.msg || 'Preenche todos os espaços.', []); return; }
-    if (z.ok) { fim = 1; const q = rep ? 1 : Math.max(1, 3 - err - pis); const gn = premeia(q); som('ok'); if (q === 3) confete(26); ac.hidden = true; $('dic').innerHTML = ''; const b = botao(r.k !== 'livre' && r.s + 1 >= r.q.length ? 'Terminar' : 'Continuar', segue); caixa('sim', gn ? `Mais ${gn} ${gn === 1 ? 'coração' : 'corações'}!` : 'Está certo!', gn ? '' : semC === 'nivel' ? 'Já tinhas concluído isto, por isso não ganhas corações.' : 'Este exercício já te tinha saído, por isso não dá corações.', [b], sol()); $('res').firstChild.prepend(festa(i, q)); $('res').firstChild.scrollIntoView({ block: 'nearest', behavior: mov ? 'smooth' : 'auto' }); b.focus({ preventScroll: true }); return; }
+    if (z.ok) { fim = 1;
+      const novaPeca = !err && !pis && !rep && !visto(id)[1] && pecas.find(x=>x[1]===conquistas()+1);
+      regista(id,ch.t,d,err,pis); const q = rep ? 1 : Math.max(1, 3 - err - pis); const gn = premeia(q); som('ok'); if (q === 3) confete(26); ac.hidden = true; $('dic').innerHTML = ''; const b = botao(r.k !== 'livre' && r.s + 1 >= r.q.length ? 'Terminar' : 'Continuar', segue); caixa('sim', gn ? `Mais ${gn} ${gn === 1 ? 'coração' : 'corações'}!` : 'Está certo!', gn ? '' : semC === 'nivel' ? 'Já tinhas concluído isto, por isso não ganhas corações.' : 'Este exercício já te tinha saído, por isso não dá corações.', [b], sol()); if(novaPeca) $('res').querySelector('h3').textContent += ' Casa da Estrela: '+novaPeca[0]+'!';
+      $('res').firstChild.prepend(festa(i, q)); $('res').firstChild.scrollIntoView({ block: 'nearest', behavior: mov ? 'smooth' : 'auto' }); b.focus({ preventScroll: true }); return; }
     err++; som('no');
-    if (err >= 3) { fim = 1; W.show(); guardaFeito(id, G0.m); grava(); ac.hidden = true; $('dic').innerHTML = ''; const o = [botao('Tentar outro parecido', () => joga(1)), botao(r.k !== 'livre' && r.s + 1 >= r.q.length ? 'Terminar' : 'Seguir em frente', () => { premeia(0); segue(); }, 'bt2')]; caixa('nao', 'Vamos ver juntos', 'Este era difícil. Lê a resolução com calma e experimenta outro do mesmo género.', o, sol()); return; }
+    if (err >= 3) { fim = 1; regista(id,ch.t,d,err,pis); W.show(); guardaFeito(id, G0.m); grava(); ac.hidden = true; $('dic').innerHTML = ''; const o = [botao('Tentar outro parecido', () => joga(1)), botao(r.k !== 'livre' && r.s + 1 >= r.q.length ? 'Terminar' : 'Seguir em frente', () => { premeia(0); segue(); }, 'bt2')]; caixa('nao', 'Vamos ver juntos', 'Este era difícil. Lê a resolução com calma e experimenta outro do mesmo género.', o, sol()); return; }
     caixa('nao', err === 1 ? 'Ainda não é isto' : 'Continua a tentar', z.msg, []);
   };
   ac.append(botao('Verificar', verifica));
@@ -211,7 +390,14 @@ const risca = c => { if (c.dataset.on) return; c.dataset.on = 1; const k = devic
 const acaba = () => {
   const r = S.run, tot = X.sum(r.p.map(x => x || 0)), mx = r.q.length * 3, e = tot >= mx * .84 ? 3 : tot >= mx * .5 ? 2 : 1; S.run = null; const J = $('jogo'), bt = []; let h;
   if (r.k === 'fim') { const k = r.sh; if (!S.sh[k]) ganha([20, 30, 50][k]); S.sh[k] = 1; if (k === 2) S.fin = 1; grava(); inicio(); return concerto(k); }
-  if (r.k === 'dia') { S.dia = hoje(); S.dias++; ganha(10); h = `<h2>Missão do dia cumprida!</h2><p>Mais 10 corações. Amanhã há outra.</p>`; bt.push(botao('Voltar ao mapa', inicio)); }
+  if (r.k === 'boba') {
+    const certas = r.p.filter(Boolean).length, nova = certas===5 && !S.roupaBoba;
+    if(nova) S.roupaBoba=true;
+    h = `<h2>Treino do Boba concluído!</h2><p>Resolveste ${certas} de 5 desafios. À primeira e sem pistas: ${r.p.filter(x=>x===3).length}.</p>
+    <p>${nova?'Ganhaste o conjunto Aurora! Experimenta-o no camarim.':S.roupaBoba?'Volta ao mapa para ver as próximas revisões.':'Resolve os cinco desafios num treino para ganhares o conjunto Aurora.'}</p>`;
+    bt.push(botao('Voltar ao mapa',inicio));
+    if(nova) bt.push(botao('Experimentar Aurora',()=>{inicio();camarim();},'bt2'));
+  } else if (r.k === 'dia') { S.dia = hoje(); S.dias++; ganha(10); h = `<h2>Missão do dia cumprida!</h2><p>Mais 10 corações. Amanhã há outra.</p>`; bt.push(botao('Voltar ao mapa', inicio)); }
   else { const i = r.i, a = S.lv[i] || (S.lv[i] = []), nova = !a[r.l - 1], o = A.IDOLS[i - 1]; a[r.l - 1] = Math.max(a[r.l - 1] || 0, e); const f = nova && r.l === 1; if (nova) ganha(5);
     h = `<h2>${f ? `Faixa recuperada: ${o.faixa}!` : `Nível ${NIV[r.l - 1]} concluído!`}</h2><div class="est" role="img" aria-label="${e} de 3 estrelas">${[1, 2, 3].map(x => ESTR(x <= e)).join('')}</div>${photocard(i, feitos(i))}<p>${f ? `A ${o.n} junta-se a ti. Em coreano, <span class="ko" style="font-size:22px">${o.w[0]}</span> (${o.w[1]}) quer dizer <b>${o.w[2]}</b>.` : nova ? `A photocard da ${o.n} ficou ${MOLD[r.l - 1]}.` : 'Treinar outra vez também conta, mas para ganhares corações precisas de desafios novos: experimenta outro nível ou o ensaio livre.'}${nova ? ' Mais 5 corações.' : ''}</p>`;
     if (faixas().length) { const b = botao(f ? 'Ouvir a canção até agora' : 'Ouvir a canção', () => { if (A.canta.a) { A.canta.para(); b.textContent = 'Ouvir outra vez'; } else if (A.canta.toca(faixas())) b.textContent = 'Parar'; }, 'bt2'); bt.push(b); } if (r.l < NN) bt.unshift(botao(`Nível ${NIV[r.l]}`, () => { A.canta.para(); comeca({ k: 'nivel', i, l: r.l + 1, q: fila(i, r.l + 1) }); }, 'bt2')); bt.unshift(botao('Voltar ao mapa', () => { A.canta.para(); inicio(); })); }
@@ -227,6 +413,8 @@ const concerto = k => {
 /* ───────── Arranque ───────── */
 $('n1').onclick = cancao; $('n2').onclick = album; $('n3').onclick = () => S.nome ? camarim() : boas(); $('n4').onclick = entraPais; $('n5').onclick = () => { querer = -1; S.nome ? loja() : boas(); };
 const arranca = z => { try { const g = z?.S || JSON.parse(localStorage.getItem(KEY) || 'null'); if (g && g.v === 1) S = migra(g); } catch { falha = 1; } inicio(); if (z?.j && S.run) joga(); };
+addEventListener('hashchange',visitaCasa);
 const quente = window.claude?.hot; quente?.snapshot?.(() => ({ S, j: !$('jogo').hidden })); quente?.ready ? quente.ready(arranca) : arranca(quente?.data);
+visitaCasa();
 const ro = new ResizeObserver(() => { const w = $('mapa').clientWidth; if (w && Math.abs(w - ultimoW) > 2) mapa(); }); ro.observe($('mapa'));
 }
