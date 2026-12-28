@@ -1,0 +1,6 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');const fs=require('fs');
+exports.abre=async(vp={width:1280,height:720},o={})=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const cx=await b.newContext({viewport:vp,hasTouch:!!o.toque,isMobile:!!o.toque,deviceScaleFactor:1});const p=await cx.newPage();p.erros=[];p.on('pageerror',e=>{p.erros.push(e.message);console.log('ERR',e.message,(e.stack||'').split('\n').slice(1,3).join(' '))});p.on('console',e=>{if(e.type()==='error'&&!/ERR_|GPU/.test(e.text()))console.log('CON',e.text().slice(0,900))});
+await p.route(/fonts\.g/,r=>r.abort());
+if(o.save)await p.addInitScript(s=>{if(!localStorage.getItem('valeNascente.v1'))localStorage.setItem('valeNascente.v1',s)},JSON.stringify(o.save));
+await p.goto('http://127.0.0.1:8099/game/index.html');await p.waitForFunction('window.__pronto',null,{timeout:100000});await p.evaluate(()=>{jogo.parar()});
+p.anda=(s,n=1/20)=>p.evaluate(([s,n])=>{for(let t=0;t<s;t+=n)jogo.passo(n)},[s,n]);p.foto=async f=>{await p.evaluate(()=>jogo.render());await p.screenshot({path:f,type:'jpeg',quality:85})};return{b,p,cx}}

@@ -1,0 +1,6 @@
+<!doctype html><style>body{margin:0;background:#8fb0a0;display:flex;flex-wrap:wrap}div{width:182px;font:12px sans-serif}img{width:180px}</style><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script><script type="module">
+import {mundo} from './js/mundo.js';import {lerMalhas} from './js/malhas.js';import * as T from 'three';import {lerBichos} from './js/personagens.js';import {prepararObjetos,estudio} from './js/objetos.js';
+mundo.pedras=await lerMalhas('assets/pedras.bin');const t=n=>new Promise(o=>new T.TextureLoader().load('assets/'+n+'.webp',x=>{x.colorSpace='srgb';o(x)}));mundo.tex={terra:await t('terra'),madeira:await t('madeira')};mundo.mats={mad:new T.MeshStandardMaterial({map:mundo.tex.madeira}),telha:new T.MeshStandardMaterial({color:0xb5623c}),latao:new T.MeshStandardMaterial({color:0xc9a45c})};
+await prepararObjetos(await lerBichos());
+for(const m of 'granito basalto arenito calcario marmore xisto quartzo balde caracol margaridas balao termometro gaivota conchas minhoca folhas composto lixo pilhas terraseca frasco1 frasco2 frasco3 sal garrafao algas copo seringa balanca catavento tronco fogueira esquilo coelho javali bolota pinha cogumelo ovos ra borboleta pato cebola fetos'.split(' ')){const d=document.createElement('div'),i=new Image();i.src=estudio(m);d.append(i,m);document.body.append(d)}
+window.ok=1</script>

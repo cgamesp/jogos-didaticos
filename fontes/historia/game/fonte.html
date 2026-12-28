@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>O Fio do Tempo</title>
+<meta name="claude:search" content="Jogo de aventura 3D de História e Geografia de Portugal do 5.º ano, em português europeu. Uma menina e o seu lulu da Pomerânia viajam por doze épocas, do Vale do Côa à Restauração de 1640, e resolvem desafios sobre mapas, recoletores, antas, castros, Romanos, Muçulmanos, D. Afonso Henriques, D. Dinis, Aljubarrota, expansão marítima e União Ibérica.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1d2747">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Nunito:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="css/jogo.css">
+<script src="js/arranque.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="ecra" aria-label="Mundo 3D da época"></canvas>
+<div id="hud">
+  <button id="h-perfil" type="button" aria-label="Abrir missões"></button>
+  <button id="h-obj" type="button" hidden aria-label="Objetivo atual, abrir mapa"></button>
+  <div id="lado"><canvas id="mini" width="264" height="264" aria-label="Minimapa"></canvas><nav id="menu"></nav></div>
+  <div id="lugar"></div>
+  <button id="acao" type="button" hidden></button>
+  <div id="joy" aria-hidden="true"><i></i></div>
+  <div id="bots"><button id="b-nariz" type="button"></button><button id="b-salto" type="button"></button></div>
+</div>
+<div id="faixa" role="status"></div>
+<div id="aviso" role="status"></div>
+<div id="dialogo" hidden></div>
+<div id="painel" class="painel"></div>
+<div id="filme" hidden></div>
+<main id="titulo" hidden></main>
+<div id="cortina"></div>
+<div id="carga"><div class="cx"><strong>O Fio do Tempo</strong><span id="barra"><i></i></span><small>A desenrolar o fio e a levantar castelos…</small></div></div>
+<noscript>Este jogo precisa de JavaScript.</noscript>
+<script type="module" src="js/jogo.js"></script>
+</body>
+</html>

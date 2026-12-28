@@ -1,0 +1,4 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',e=>{if(!/GPU stall/.test(e.text()))console.log(e.text().slice(0,1500))});
+await p.goto('http://127.0.0.1:8099/game/ver.html');await p.waitForFunction('window.ok',null,{timeout:120000});
+const V=JSON.parse(process.argv[2]);let i=0;for(const v of V){const t=Date.now();const r=await p.evaluate(v=>{const r=foto(...v);window.u=document.querySelector('canvas').toDataURL('image/jpeg',.9);return r},v);fs.writeFileSync(`/tmp/v${i++}.jpg`,Buffer.from((await p.evaluate('u')).split(',')[1],'base64'));console.log(v.join(),r,Date.now()-t)}await b.close()})()

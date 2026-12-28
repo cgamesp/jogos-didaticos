@@ -1,0 +1,3 @@
+const {abre}=require('./t1.cjs');(async()=>{const t=Date.now();const{b,p}=await abre();console.log('carregou',Date.now()-t);await p.anda(1);await p.foto('/tmp/s1.jpg');
+await p.click('text=Começar a aventura');await p.waitForTimeout(1500);await p.anda(1);await p.foto('/tmp/s2.jpg');for(let i=0;i<8;i++){await p.keyboard.press('Enter');await p.waitForTimeout(60)}
+await p.keyboard.down('KeyW');await p.anda(1.2);await p.keyboard.up('KeyW');await p.anda(1);await p.foto('/tmp/s3.jpg');console.log(await p.evaluate(()=>[J.modo,J.p.x,J.p.z,JSON.stringify(J.obj&&J.obj.txt),J.R.info.render.triangles,J.R.info.render.calls]+''));await b.close()})()

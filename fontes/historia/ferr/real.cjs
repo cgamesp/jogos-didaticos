@@ -1,0 +1,15 @@
+// primeira vez a sério: toques e teclas verdadeiros, com o ciclo de desenho ligado
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');(async()=>{const[,,out,w,h]=process.argv,mob=+w<900;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});const c=await b.newContext({viewport:{width:+w,height:+h},hasTouch:mob,isMobile:mob});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',e=>e.type()==='error'&&console.log(e.text()));
+await p.addInitScript(()=>{if(!localStorage['fioDoTempo.v1'])localStorage['fioDoTempo.v1']=JSON.stringify({v:1,des:{},op:{som:true,musica:true,eco:true,qual:'baixa'}})});let k=0;const f=async()=>{await p.evaluate(()=>jogo.render());await p.screenshot({path:out+(k++)+'.jpg',type:'jpeg',quality:70})},ev=x=>p.evaluate(x);
+await p.goto('http://127.0.0.1:8098/fonte.html');await p.waitForFunction('window.__pronto',null,{timeout:60000});await p.evaluate(()=>{jogo.parar();setInterval(()=>jogo.passo(.05),50)});await p.waitForTimeout(900);await f();
+const t=async l=>mob?l.tap({timeout:8000}):l.click({timeout:8000});const tit=await p.locator('#titulo button').textContent();console.log(tit);await t(p.locator('#titulo button.principal'));await p.waitForTimeout(2600);await f();
+for(let i=0;i<30&&await ev(()=>J.modo!=='livre'||!!J.fala);i++){const d=p.locator('#dialogo');if(await d.isVisible())await t(d).catch(()=>{});await p.waitForTimeout(250)}
+console.log('livre',await ev(()=>[J.modo,J.p.x.toFixed(1),J.p.z.toFixed(1),J.obj?.txt]+''));
+// andar até ao objetivo
+const a=await ev(()=>[J.p.x,J.p.z]);if(mob){const s=await c.newCDPSession(p),r=await ev(()=>{const r=document.querySelector('#joy').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]});const T=(type,x,y)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});await T('touchStart',...r);await T('touchMove',r[0],r[1]-45);await p.waitForTimeout(1800);await T('touchEnd')}else{await p.keyboard.down('w');await p.waitForTimeout(1800);await p.keyboard.up('w')}
+const z=await ev(()=>[J.p.x,J.p.z]);console.log('andou',Math.hypot(z[0]-a[0],z[1]-a[1]).toFixed(1));await f();
+await ev(()=>{const n=J.obj.npc;J.p.set(n.p.x+1.2,n.p.y,n.p.z+1.2)});await p.waitForTimeout(700);console.log('acao',await p.locator('#acao').textContent());mob?await t(p.locator('#acao')):await p.keyboard.press('e');await p.waitForTimeout(1200);await f();
+for(let i=0;i<25&&!await p.locator('#painel .rod').isVisible().catch(()=>0);i++){await t(p.locator('#dialogo')).catch(()=>{});await p.waitForTimeout(300)}
+await p.waitForTimeout(700);await f();console.log('painel',await ev(()=>document.querySelector('#painel .topo')?.textContent),'som',await ev(async()=>(await import('./js/som.js'))._teste.C?.state));
+// arrastar/tocar nas etiquetas
+const cod=await ev(async()=>{const e=await import('./js/estado.js');return e.exportar().slice(0,30)});console.log(cod);await b.close()})()

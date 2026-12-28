@@ -1,0 +1,8 @@
+<script type="importmap">{"imports":{"three":"/dl/three/package/build/three.module.js","three/":"/dl/three/package/","ez":"/dl/_dgreenheck_ez-tree/package/build/ez-tree.es.js"}}</script>
+<script type="module">
+import * as T from 'three'; import {Tree} from 'ez';
+window.bake=(preset,seed,over,detail)=>{const t=new Tree();t.loadPreset(preset);t.options.seed=seed;for(const k in over||{}){let o=t.options,p=k.split('.');while(p.length>1)o=o[p.shift()];o[p[0]]=over[k]}
+ t.generate(detail);const g=m=>{const q=m.geometry;return{p:[...q.attributes.position.array],n:[...q.attributes.normal.array],u:[...q.attributes.uv.array],i:[...q.index.array]}};
+ return{b:g(t.branchesMesh),l:g(t.leavesMesh),tint:t.options.leaves.tint,bt:t.options.bark,ts:t.options.leaves}};
+window.ok=1;
+</script>

@@ -1,0 +1,6 @@
+const {abre}=require('./t1.cjs');(async()=>{const[,,W,H,tq,pre,x,z,tt]=process.argv;const{b,p}=await abre({width:+W,height:+H},{toque:+tq});
+await p.fill('.nomes input','Ana');await p.click('text=Começar a aventura');await p.waitForTimeout(1300);for(let i=0;i<9;i++){await p.evaluate(()=>J.fala&&J.fala());await p.waitForTimeout(60)}
+await p.evaluate(([x,z])=>{if(x)J.p.set(x,jogo.chao(x,z),z);J.cao.p.set(J.p.x+1,J.p.y,J.p.z+.5);J.ang=1},[+x,+z]);await p.anda(3.2,.05);
+console.log(await p.evaluate(()=>JSON.stringify([J.modo,J.ao&&J.ao.txt])));if(+tq)await p.tap('#acao');else await p.keyboard.press('KeyE');
+let t=0,i=0;for(const q of JSON.parse(tt||'[0.5,0.9,1.5,2.1,2.5,3.2,4.9,6]')){await p.anda(q-t-.001,.05);t=q;await p.foto(`/tmp/${pre}${i++}.jpg`);const r=await p.evaluate(()=>{if(!J.festa)return J.modo;J.menina.g.updateMatrixWorld(true);const v=J.menina.B[4].localToWorld(new J.p.constructor(...['wr','el'].reduce((a,k)=>a.map((q,i)=>q+(k==='wr'?1:-1)*J.menina.A.J[k][i]),[0,0,0])).multiplyScalar(1.35));return[J.festa.w.toFixed(2),'mao-alvo',v.distanceTo(J.festa.mao).toFixed(3),'dist',Math.hypot(J.cao.p.x-J.p.x,J.cao.p.z-J.p.z).toFixed(2),J.cao.modo].join(' ')});console.log(q,r)}
+console.log('erros',p.erros.length);await b.close()})().catch(e=>{console.log(e.message);process.exit(1)})

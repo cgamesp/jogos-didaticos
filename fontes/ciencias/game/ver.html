@@ -1,0 +1,8 @@
+<!doctype html><style>body{margin:0}</style><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script><script type="module">
+import * as T from 'three';import * as M from './js/mundo.js';window.T=T;window.M=M;
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(1280,720);document.body.append(R.domElement);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;
+const S=new T.Scene(),C=new T.PerspectiveCamera(55,16/9,.1,900);
+await M.criarMundo(S,{arvores:60,raio:42,relva:22000,ladoRelva:52,alta:true},()=>{});
+const {luzes}=await import('./js/luz.js');const lz=luzes(R,S,true);
+window.foto=(x,z,ang,dist=6,alt=2.4,olho=1.2)=>{const j=new T.Vector3(x,M.chao(x,z),z);C.position.set(x+Math.sin(ang)*dist,0,z+Math.cos(ang)*dist);C.position.y=Math.max(M.chao(C.position.x,C.position.z)+.6,j.y+alt);C.lookAt(x,j.y+olho,z);C.updateMatrixWorld();M.mundo.foco.value.set(1e9,0,0);M.atualizarMundo(.5,C,j);M.mundo.atualizarArvores(C.position.x,C.position.z,true);lz.seguir(j);R.render(S,C);return R.info.render.triangles+' '+R.info.render.calls};window.ok=1;window.R=R;window.S=S;window.C=C;
+</script>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><script>delete Array.prototype.at;delete Object.hasOwn;delete String.prototype.at;delete Uint8Array.fromBase64;delete CanvasRenderingContext2D.prototype.roundRect;delete window.Float16Array;delete window.structuredClone;delete Array.prototype.findLast;delete Array.prototype.toSorted;delete window.scheduler;if(HTMLScriptElement.supports)HTMLScriptElement.supports=()=>false;HTMLCanvasElement.prototype.getContext=(o=>function(t,...a){return /webgl/.test(t)?null:o.call(this,t,...a)})(HTMLCanvasElement.prototype.getContext);</script>
+<title>O Vale da Nascente Velha</title>
+<meta name="claude:search" content="Jogo de aventura 3D de Ciências Naturais do 5.º ano, em português europeu. Uma menina e o seu lulu da Pomerânia exploram um vale para descobrir porque secou uma nascente, resolvendo desafios sobre rochas, solo, água, ar, animais, plantas e célula.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#16392f">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="css/jogo.css">
+</head>
+<body>
+<canvas id="ecra" aria-label="Mundo 3D do vale"></canvas>
+<div id="hud">
+  <button id="h-perfil" type="button" aria-label="Abrir missões"></button>
+  <button id="h-obj" type="button" hidden aria-label="Objetivo atual, abrir mapa"></button>
+  <div id="lado"><canvas id="mini" width="264" height="264" aria-label="Minimapa"></canvas><nav id="menu"></nav></div>
+  <div id="lugar"></div>
+  <button id="acao" type="button" hidden></button>
+  <div id="joy" aria-hidden="true"><i></i></div>
+  <div id="bots"><button id="b-nariz" type="button"></button><button id="b-salto" type="button"></button></div>
+</div>
+<div id="faixa" role="status"></div>
+<div id="aviso" role="status"></div>
+<div id="dialogo" hidden></div>
+<div id="painel" class="painel"></div>
+<div id="filme" hidden></div>
+<main id="titulo" hidden></main>
+<div id="cortina"></div>
+<div id="carga"><div class="cx"><strong>O Vale da Nascente Velha</strong><span id="barra"><i></i></span><small>A plantar árvores e a encher o rio…</small></div></div>
+<noscript>Este jogo precisa de JavaScript.</noscript>
+<script>
+// Funciona também em iPads antigos: junta o que falta ao navegador e, se algo falhar, diz o quê em vez de ficar a carregar.
+(function(){
+  function at(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return this[n]}
+  if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value:at,writable:true,configurable:true});
+  if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};
+  var feito=false,velho=/OS (\d+)[_.](\d+)/.exec(navigator.userAgent)||/Version\/(\d+)\.(\d+)/.exec(navigator.userAgent);
+  function falha(motivo){
+    if(feito||window.__pronto)return;feito=true;
+    var c=document.querySelector('#carga .cx');if(!c)return;c.textContent='';
+    function p(tag,t){var e=document.createElement(tag);e.textContent=t;e.style.display='block';e.style.marginTop='12px';c.appendChild(e)}
+    p('strong','O jogo não conseguiu abrir');
+    p('span',motivo);
+    p('small','Informação para ajudar a resolver: '+(velho?'versão '+velho[1]+'.'+velho[2]+' · ':'')+(falha.erro||'sem erro indicado'));
+  }
+  window.__falha=falha;
+  window.addEventListener('error',function(e){if(e.message)falha.erro=String(e.message).slice(0,160);if(!window.__pronto&&e.message)falha('Ocorreu um erro ao carregar. Recarrega a página.')});
+  window.addEventListener('unhandledrejection',function(e){falha.erro=String(e.reason&&e.reason.message||e.reason).slice(0,160)});
+  var gl=null;try{gl=document.createElement('canvas').getContext('webgl2')}catch(e){}
+  if(!gl)falha('Este navegador não consegue mostrar mundos 3D. No iPad é preciso o iPadOS 15 ou mais recente: vê em Definições, Geral, Atualização de software.');
+  else{var x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}
+  setTimeout(function(){falha('O jogo está a demorar demasiado. Fecha outros separadores, confirma a ligação à Internet e recarrega a página.')},120000);
+})();
+</script>
+<script defer src="js/jogo.junto.js" onerror="__falha('Não foi possível descarregar o jogo. Confirma a ligação à Internet e recarrega a página.')"></script>
+</body>
+</html>

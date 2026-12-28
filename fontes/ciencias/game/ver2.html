@@ -1,0 +1,8 @@
+<!doctype html><style>body{margin:0}</style><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script><script type="module">
+import * as T from 'three';import * as P from './js/personagens.js';
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(960,540);document.body.append(R.domElement);R.shadowMap.enabled=true;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;
+const S=new T.Scene(),C=new T.PerspectiveCamera(35,16/9,.02,100);S.background=new T.Color(0x9ab6c0);S.add(new T.HemisphereLight(0xcfe2f2,0x7a7a55,1.6));const d=new T.DirectionalLight(0xffe9c9,3.2);d.position.set(-2,3,3);d.castShadow=true;d.shadow.camera.left=d.shadow.camera.bottom=-2;d.shadow.camera.right=d.shadow.camera.top=2;d.shadow.bias=-.0006;d.shadow.normalBias=.01;S.add(d);const f=new T.Mesh(new T.PlaneGeometry(20,20).rotateX(-1.57),new T.MeshStandardMaterial({color:0x7a8a50}));f.receiveShadow=true;S.add(f);
+let at=null;const ca={};const bi=await P.lerBichos();
+window.foto=async(n,cx,cy,cz,tx,ty,tz,vel=0,t=1,modo='')=>{if(at)S.remove(at);if(n.startsWith('b:')){at=new T.Group();n.slice(2).split(',').forEach((k,i)=>{const o=bi[k]();o.position.x=i*.3;at.add(o)})}else{const o=ca[n]||(ca[n]=n==='cao'?await P.criarCao():await P.criarPessoa(n));at=o.g;o.modo=modo;if(modo==='fala')o.falar=9;if(modo==='acena')o.acenar=9;for(let i=0;i<t*30;i++)o.anima(1/30,vel);if(o.pal&&o.pisca<0){o.pisca=2;o.anima(.001,vel)}}
+S.add(at);C.position.set(cx,cy,cz);C.lookAt(tx,ty,tz);R.render(S,C);return R.info.render.triangles};window.ok=1;
+</script>

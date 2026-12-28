@@ -1,0 +1,20 @@
+<script type="importmap">{"imports":{"three":"/dl/three/package/build/three.module.js","three/":"/dl/three/package/"}}</script>
+<script type="module">
+import * as T from 'three'; import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';import {DRACOLoader} from 'three/examples/jsm/loaders/DRACOLoader.js';
+const P='/dl/_dgreenheck_ez-tree/package/src/app/public/';
+const L=new GLTFLoader(),D=new DRACOLoader();D.setDecoderPath('/dl/three/package/examples/jsm/libs/draco/');L.setDRACOLoader(D);
+const g=m=>{const q=m.geometry.clone();m.updateWorldMatrix(true,false);q.applyMatrix4(m.matrixWorld);return{p:[...q.attributes.position.array],n:[...q.attributes.normal.array],u:[...q.attributes.uv.array],i:[...q.index.array]}};
+const img=t=>{const c=document.createElement('canvas');c.width=t.image.width;c.height=t.image.height;c.getContext('2d').drawImage(t.image,0,0);return c.toDataURL('image/png')};
+window.glb=async n=>{const s=(await L.loadAsync(P+n+'.glb')).scene;const o=[];s.traverse(m=>{if(m.isMesh){const e=g(m);for(const k of['map','normalMap'])if(m.material[k])e[k]=img(m.material[k]);e.col=m.material.color.toArray();o.push(e)}});return o};
+const R=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+async function shot(obj,w,h,W,H,rot){const s=new T.Scene();s.add(obj);obj.rotation.y=rot||0;s.add(new T.HemisphereLight(0xffffff,0x8a8a78,2.6));const d=new T.DirectionalLight(0xffffff,1.1);d.position.set(.4,1,.8);s.add(d);
+ const c=new T.OrthographicCamera(-w/2,w/2,h,0,-100,100);R.setSize(W*2,H*2);R.setClearColor(0,0);R.render(s,c);const a=document.createElement('canvas');a.width=W;a.height=H;const x=a.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(R.domElement,0,0,W,H);return a.toDataURL('image/png')}
+window.flower=async n=>{const s=(await L.loadAsync(P+n+'.glb')).scene;const b=new T.Box3().setFromObject(s);const z=b.getSize(new T.Vector3());s.position.x=-(b.min.x+b.max.x)/2;s.position.z=-(b.min.z+b.max.z)/2;s.position.y=-b.min.y;const G=new T.Group();G.add(s);const w=Math.max(z.x,z.z);return[z.toArray(),await shot(G,w*1.05,z.y*1.05,192,256)]};
+const {lerMalhas}=await import('/game/js/malhas.js');
+window.imp=async()=>{const M=await lerMalhas('/game/assets/arvores.bin');const TL=new T.TextureLoader();const o={};
+ for(const k of Object.keys(M).filter(k=>k.endsWith('_b')).map(k=>k.slice(0,-2))){const b=M[k+'_b'],l=M[k+'_l'];const G=new T.Group();
+ const bm=await TL.loadAsync('/game/assets/casca_'+b.mat+'.webp').catch(()=>TL.loadAsync('/game/assets/casca_oak.webp'));bm.colorSpace='srgb';bm.wrapS=bm.wrapT=1000;const lm=await TL.loadAsync('/game/assets/folha_'+l.mat+'.webp');lm.colorSpace='srgb';
+ G.add(new T.Mesh(b.geo,new T.MeshLambertMaterial({map:bm})),new T.Mesh(l.geo,new T.MeshLambertMaterial({map:lm,alphaTest:.4,side:2,color:l.ex})));
+ const bx=new T.Box3().setFromObject(G);const w=2*Math.max(-bx.min.x,bx.max.x,-bx.min.z,bx.max.z),h=bx.max.y;o[k]=[w,h,await shot(G,w,h,512,512,0),await shot(G,w,h,512,512,Math.PI/2)]}return o};
+window.ok=1;
+</script>

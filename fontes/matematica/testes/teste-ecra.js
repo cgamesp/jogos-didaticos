@@ -1,0 +1,12 @@
+const pw=require('/opt/node22/lib/node_modules/playwright'),fs=require('fs');
+(async()=>{const b=await pw.chromium.launch();const save={v:1,nome:'Luna',grupo:'X',av:{hair:'liso',hc:'#2b0b3a',fit:'uniforme',acc:'nada',skin:0,ls:'#7fd8ff'},h:100,own:[],lv:{},st:{'1p0':[4,2,'A']},nv:6,sh:[0,0,0],vales:[],ja:{},bc:0};
+const abre=async(vw)=>{const p=await(await b.newContext({viewport:{width:vw,height:900}})).newPage();p.on('pageerror',e=>console.log('ERRO',e.message));
+await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.host!=='jogo.test')return r.abort();const f=u.pathname.slice(1)||'index.html';if(!fs.existsSync('/home/user/jogo/'+f))return r.fulfill({status:404,body:''});let t=fs.readFileSync('/home/user/jogo/'+f,'utf8');if(f==='mecanismos.js')t=t.replace('const M = {};','const M = {};window.MM=M;');if(f==='jogo.js')t=t.replace('setInterval(pintaBonus','window.T={joga:()=>joga(),get S(){return S}};setInterval(pintaBonus');r.fulfill({body:t,contentType:f.endsWith('js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8'})});
+await p.addInitScript(s=>{localStorage['cancao-perdida-v1']=s},JSON.stringify(save));await p.goto('http://jogo.test/');await p.waitForFunction(()=>window.T&&window.MM);return p};
+const B=[0,13,11,13,13,12,13,12,12];
+const [p,q]=await Promise.all([abre(1100),abre(360)]);
+// 1) a resolução mostrada é aceite pelo verificador, em todos os tipos novos
+console.log(await p.evaluate(B=>{let n=0,bad=[];const el=document.createElement('div');document.body.append(el);for(let i=1;i<9;i++)X.I[i].p.slice(B[i]).forEach((f,j)=>{for(const d of[1,2,3])for(let t=0;t<25;t++){const c=f(d),m=MM[c.w.k](c.w,el);if(!m.check().vazio)bad.push('vazio '+c.t);m.show();const r=m.check();n++;if(!r.ok)bad.push(c.t+' d'+d+' '+r.msg)}});el.remove();return{n,bad:[...new Set(bad)]}},B));
+// 2) no jogo, a 360 px: sem transbordar
+const larg=[];for(let i=1;i<9;i++)for(let k=B[i];k<B[i]+(i===1?4:3);k++){await q.evaluate(([i,k])=>{T.S.run={k:'livre',i,l:3,q:[[i,'p',k,3]],s:0,p:[],seg:0};T.joga()},[i,k]);const o=await q.evaluate(()=>[document.querySelector('.cart h2').textContent,document.documentElement.scrollWidth,[...document.querySelectorAll('#jogo .cart *')].filter(e=>!e.closest('.sr')&&e.getBoundingClientRect().right>361).length]);if(o[1]>360||o[2])larg.push(o);if([['2','11'],['2','12'],['3','15'],['5','14'],['8','13'],['1','14']].some(z=>z[0]==i&&z[1]==k))await q.locator('.cart').screenshot({path:`/tmp/t/c${i}_${k}.png`})}
+console.log('transborda',larg);await b.close()})().catch(e=>{console.error(e);process.exit(1)});

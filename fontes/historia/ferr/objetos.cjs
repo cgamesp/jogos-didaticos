@@ -1,0 +1,6 @@
+// node objetos.cjs folha.jpg [guardar] [nomes...]
+const {chromium}=require('/opt/node22/lib/node_modules/playwright'),fs=require('fs');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(0,400))});
+const out=process.argv[2],g=process.argv[3]==='guardar',nn=process.argv.slice(g?4:3);await p.goto('http://127.0.0.1:8098/teste_o.html');await p.waitForFunction('window.ok');const ms=nn.length?nn:await p.evaluate('M');const U=[];
+for(const m of ms){try{const u=await p.evaluate(m=>foto(m),m);U.push([m,u]);if(g)fs.writeFileSync('/home/user/hist/game/assets/fotos/o_'+m+'.webp',Buffer.from(u.split(',')[1],'base64'))}catch(e){console.log(m,e.message.slice(0,200))}}
+await p.setContent('<body style="margin:0;background:#cbbf9f;font:12px sans-serif">'+U.map(([m,u])=>`<div style="display:inline-block;width:176px;text-align:center"><img src="${u}" width=176><br>${m}</div>`).join(''));await p.setViewportSize({width:1600,height:300});await p.waitForTimeout(150);await p.screenshot({path:out,fullPage:true,type:'jpeg',quality:82});await b.close()})()
