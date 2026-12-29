@@ -20,10 +20,56 @@
    for(const l of [pw,pw2]){const i=l.querySelector('input');i.minLength=12;i.maxLength=128;i.autocomplete='new-password'}
    return add(el('div',null,'login'),el('h1','Criar conta dos pais'),section('Registo gratuito',el('p','Cria uma conta para gerir os jogos e os prémios da tua família. Usa um nome de utilizador sem dados pessoais.'),el('p','A palavra-passe deve ter pelo menos 12 caracteres. Guarda-a num local seguro: como não é pedido email, não existe recuperação automática da conta.','fine'),form([username,pw,pw2],'Criar conta',async d=>{if(d.password!==d.confirm)throw Error('As palavras-passe não coincidem.');await j.registerParent(d.username,d.password);j.logout('parent');j.logout('player');player=null;selected=null;parent=await j.login('parent',d.username,d.password);message='Conta criada! Cria agora uma conta de jogador e define os prémios da loja.';route('#pais')})),btn('Já tenho conta',()=>route('#pais'),'alt'))
  }
+ const covers={matematica:'matematica.webp',ciencias:'ciencias.webp',historia:'historia.webp',ilha:'ilha.webp'};
  function home(){
-   if(!player){const l=el('div',null,'login');add(l,el('h1','A tua aventura começa aqui.'),el('p','Quatro jogos, uma conta e uma loja de prémios.'),section('Entrar como jogador',logform('player')),btn('Área dos pais',()=>route('#pais'),'alt'),btn('Criar conta dos pais',()=>route('#registar')));const legacy=el('details');add(legacy,el('summary','Jogar sem conta (progresso antigo)'));for(const g of Object.values(j.games)){const a=el('a',g.title,'btn alt');a.href=g.path;legacy.append(a,document.createElement('br'))}l.append(legacy);return l}
-   const root=el('div'),hero=el('div',null,'hero'),intro=add(el('div'),el('h1','Olá, '+player.player.username+'!'),el('p','Escolhe a tua próxima aventura. Cada coração conta.')),wallet=el('div','♥ '+fmt(player.player.balance)+' corações','wallet');add(hero,intro,wallet);root.append(hero);
-   for(const [g,info] of Object.entries(j.games)){const q=j.loadQueue(player.player.id,g);if(q?.conflict){root.append(add(el('div',null,'status'),el('p',info.title+': há duas versões de progresso. Não será substituída nenhuma automaticamente.'),btn('Guardar uma cópia local',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(q)],{type:'application/json'}));a.download='progresso-'+g+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'alt')))}}const grid=el('div',null,'grid');for(const [id,g] of Object.entries(j.games)){const a=el('a',null,'game');a.href=g.path+'?conta=1';a.style.setProperty('--c',g.color);add(a,el('span',g.symbol,'symbol'),add(el('div'),el('h2',g.title),el('small',g.subject+'  ·  Jogar →')));a.onclick=e=>{e.preventDefault();run(()=>j.prepare(player.player.id,id))};grid.append(a)}root.append(grid,add(el('div',null,'row'),btn('♥ Ir à loja de prémios',()=>route('#loja'))));return root
+   const root=el('div',null,'world'),hero=el('div',null,'world-hero');
+   const title=add(el('div',null,'world-intro'),el('h1','O Mundo das Aventuras'));
+   if(player)title.append(el('p','Olá, '+player.player.username+'!','welcome'));
+   hero.append(title);
+   if(player){
+     const wallet=add(el('div',null,'world-wallet'),el('span','♡','heart-outline'),el('span',fmt(player.player.balance)));
+     wallet.querySelector('.heart-outline').setAttribute('aria-hidden','true');
+     wallet.setAttribute('aria-label',fmt(player.player.balance)+' corações');
+     hero.append(wallet);
+   }else{
+     const enter=el('a','Entrar','btn world-enter');enter.href='#entrar';enter.onclick=e=>{e.preventDefault();focusLogin()};hero.append(enter);
+   }
+   root.append(hero);
+   function focusLogin(){
+     const login=root.querySelector('#entrar');
+     if(login){login.scrollIntoView({block:'start',behavior:'smooth'});login.querySelector('input').focus({preventScroll:true})}
+   }
+   if(player){
+     for(const [g,info] of Object.entries(j.games)){
+       const q=j.loadQueue(player.player.id,g);
+       if(q?.conflict){
+         root.append(add(el('div',null,'status'),el('p',info.title+': há duas versões de progresso. Não será substituída nenhuma automaticamente.'),btn('Guardar uma cópia local',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(q)],{type:'application/json'}));a.download='progresso-'+g+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'alt')));
+       }
+     }
+   }
+   const grid=el('div',null,'game-grid');
+   for(const [id,g] of Object.entries(j.games)){
+     const a=el('a',null,'game-card');
+     a.href=player?g.path+'?conta=1':'#entrar';
+     const img=el('img',null,'game-cover');img.src='assets/portal/'+covers[id];img.alt='';img.width=800;img.height=450;img.decoding='async';
+     add(a,img,el('h2',g.title,'game-title'),el('p',g.subject,'game-subject'));
+     a.onclick=e=>{e.preventDefault();if(player)run(()=>j.prepare(player.player.id,id));else focusLogin()};
+     grid.append(a);
+   }
+   root.append(grid);
+   const shopLink=el('a',null,'shop-cta');shopLink.href=player?'#loja':'#entrar';
+   const gift=add(el('span',null,'gift-icon'),el('span',null,'gift-bow'),el('span',null,'gift-box'));gift.setAttribute('aria-hidden','true');
+   const arrow=el('span','›','shop-arrow');arrow.setAttribute('aria-hidden','true');
+   add(shopLink,gift,add(el('div',null,'shop-copy'),el('h2','Loja de Prémios'),el('p','Troca os teus corações por presentes.')),arrow);
+   if(!player)shopLink.onclick=e=>{e.preventDefault();focusLogin()};
+   root.append(shopLink);
+   if(!player){
+     const login=section('Entrar como jogador',logform('player'));login.id='entrar';login.classList.add('world-login');
+     const actions=add(el('div',null,'row'),btn('Área dos pais',()=>route('#pais'),'alt'),btn('Criar conta dos pais',()=>route('#registar')));
+     const legacy=el('details');add(legacy,el('summary','Jogar sem conta (progresso antigo)'));for(const g of Object.values(j.games)){const a=el('a',g.title,'btn alt');a.href=g.path;legacy.append(a,document.createElement('br'))}
+     root.append(login,actions,legacy);
+   }
+   return root;
  }
  function shop(){if(!player)return home();const root=add(el('div'),el('h1','Loja de prémios'),el('p','Os corações dos quatro jogos são teus.'),el('div','♥ '+fmt(player.player.balance)+' corações','wallet'));
  const p=section('Escolhe um presente');for(const item of player.prizes){const can=player.player.balance>=item.price,b=btn(can?'Trocar':'Faltam '+fmt(item.price-player.player.balance),async()=>{if(!confirm('Trocar '+fmt(item.price)+' corações por '+item.name+'?'))return;await j.api('player','redeem',{prize:item.id,op:j.uuid()});await refresh()});b.disabled=!can;add(p,add(el('div',null,'prize'),add(el('div'),el('strong',item.name),el('small','♥ '+fmt(item.price))),b))}if(!player.prizes.length)p.append(el('p','Ainda não há prémios. Pede aos teus pais para escolherem alguns.'));root.append(p);
