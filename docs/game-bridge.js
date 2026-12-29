@@ -31,7 +31,14 @@
     finally{busy=false}
   }
   function award(id,amount){if(amount>0&&Number.isInteger(amount)&&amount<=100)events.push({id:String(id).slice(0,230),amount})}
-  async function go(section=''){clearTimeout(timer);await Promise.race([sync(),new Promise(r=>setTimeout(r,2500))]);location.href='../'+section}
+  let leaving=false;
+  async function go(section=''){
+    if(leaving)return;leaving=true;clearTimeout(timer);
+    // Para a renderização dos mundos 3D antes de sincronizar e libertar a página.
+    try{window.jogo?.parar?.();window.world?.stop?.()}catch{}
+    await Promise.race([sync(),new Promise(r=>setTimeout(r,2500))]);
+    location.href='../'+section
+  }
   async function spend(item,amount){await sync();return j.api('player','spend_cosmetic',{item,amount})}
   window.JDGame={award,go,spend,balance:()=>j.loadQueue(id,game)?.balance||0,historyAll:q.history_all};
   document.addEventListener('DOMContentLoaded',()=>{

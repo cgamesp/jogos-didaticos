@@ -49,6 +49,9 @@
   async function prepare(id,game){
     const old=loadQueue(id,game);if(old?.dirty){await flush(id,game);if(loadQueue(id,game)?.dirty)throw Error('Ainda há progresso por sincronizar. Tenta novamente.')}
     const r=await api('player','get_game',{game});
+    if(!r.revision&&!r.imported&&games[game].keys.some(k=>read(k))){
+      if(!confirm('Existe progresso antigo deste jogo neste navegador. Cancela e pede aos teus pais para o importarem na área dos Pais. Escolhe OK apenas se quiseres começar do zero nesta conta. Os dados antigos não serão apagados.'))return;
+    }
     const launchId=uuid();const q={launchId,revision:r.revision,state:r.state||{},balance:r.balance,history_all:r.history_all,events:[],dirty:false,version:0};
     saveQueue(id,game,q);write(launchKey,{id,game,launchId},sessionStorage);
     logout('parent');location.href=games[game].path+'?conta=1';
