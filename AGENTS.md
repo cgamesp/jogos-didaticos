@@ -58,3 +58,8 @@ Cada personagem tem uma voz própria, há uma narradora e o texto fica como lege
 
 Os testes em `ferr/*.cjs` usam Playwright com Chromium e têm caminhos fixos. Criar atalhos: `/root/game` e `/root/ferr` para Ciências; `/home/user/hist` para a pasta de História; ajustar o caminho do Playwright no topo. Ciências usa a porta 8099, a servir a pasta que contém `game/`; História a 8098, a servir `game/`. Se um teste falhar por caminho, isso não é defeito do jogo. Os geradores `.py` escrevem `.bin`; o jogo lê a versão `.txt` (base64 do `.bin`).
 
+
+## Portal comum
+- O portal em `docs/index.html` liga os quatro jogos; não mudar subpastas ou chaves de progresso.
+- O modo autenticado usa a API Supabase em `supabase/functions/jogos/index.ts`, com corações comuns, loja, conta parental e sincronização. A integração dos jogos passa por `docs/game-bridge.js`; os links antigos continuam em modo local.
+- Não pôr passwords, códigos de ativação, tokens de sessão ou chaves privadas no GitHub. Não sincronizar nem retribuir desafios antigos. Consultar `PORTAL.md` para migração e testes.
