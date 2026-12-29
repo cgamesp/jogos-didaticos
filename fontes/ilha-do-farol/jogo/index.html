@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ilha do Farol · Matemática 5.º ano</title>
+<!doctype html><html lang="pt-PT"><head><script src="../portal-client.js"></script><script src="../game-bridge.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ilha do Farol · Matemática 5.º ano</title>
 <style>
 :root{color-scheme:light;--pk:#ff6fae;--pk2:#ffa3cd;--pk3:#ffd0e6;--ink:#2b0b3a;--blue:#3a3df0;--sky:#7fd8ff;--yel:#ffe14a;--ok:#0a7d4f;--okb:#d3f7e4;--no:#b23a00;--nob:#ffe3cf;--b:3px solid var(--ink)}
 *{box-sizing:border-box;min-width:0}
@@ -2064,10 +2064,11 @@ function chooseVilla(j){
 }
 
 const cifra = (t, sal) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of sal + t.trim().normalize('NFC')) { const k = c.codePointAt(0); a = Math.imul(a ^ k, 2654435761); b = Math.imul(b ^ k, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
-const fecho = t => { const sal = Math.random().toString(36).slice(2, 10); return `#${sal}#${cifra(t, sal)}`; }, PASS = '#5tp82edh#1hjinuwwiv8', abreCom = t => { const [, sal, m] = (wallet.pin || PASS).split('#'); return cifra(t, sal) === m; }; // PASS = marca da password dos pais; wallet.pin, se a mudarem neste aparelho
+const fecho = t => { const sal = Math.random().toString(36).slice(2, 10); return `#${sal}#${cifra(t, sal)}`; }, PASS = '', abreCom = t => { const [, sal, m] = (wallet.pin || PASS).split('#'); return !!m && cifra(t, sal) === m; }; // PASS = marca da password dos pais; wallet.pin, se a mudarem neste aparelho
 const familyKey=KEY+'-familia',safeLabel=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 let wallet={h:0,progress:0,last:0,used:{},items:[],history:[],pin:''}
 try{wallet=JSON.parse(localStorage.getItem(familyKey))||wallet}catch{memory=true}
+if(window.JDGame){wallet.h=JDGame.balance();wallet.items=wallet.items||[];wallet.history=wallet.history||[]}
 if(wallet.accessVersion!==1){wallet.pin='';wallet.accessVersion=1}
 if(!wallet.shopVersion){
  if(!wallet.items.length)wallet.items=[{ n: 'Livro de Um Diário do Banana', c: 200 }, { n: 'Ida ao Jumpers', c: 500 }, { n: 'Viagem à Coreia do Sul', c: 10000 }].map(({n,c})=>[n,c])
@@ -2085,7 +2086,7 @@ function winHearts(id,errors,hints){
  wallet.progress+=points
  if(wallet.progress>=20){wallet.progress=0;wallet.last=Date.now();b=20}
  }
- wallet.h+=points+b;keepWallet()
+ wallet.h+=points+b;window.JDGame?.award("des:"+id,points+b);keepWallet()
  return ' · +'+points+' ♥'+(b?' · Bónus de 20 ♥!':'')
 }
 function clockText(){
@@ -2094,6 +2095,7 @@ function clockText(){
 }
 setInterval(()=>{let a=$('bonusClock');if(a)a.textContent=clockText()},1000)
 function heartShop(){
+ if(window.JDGame)return JDGame.go("#loja");
  if(visitor||s.rpg.wave)return
  modal(`<small>Prémios da família</small><h2 class="heart">♥ ${wallet.h} corações</h2><b id="bonusClock">${clockText()}</b>
  <p>Ganhas 3 ♥ à primeira sem pistas, 2 ♥ à primeira com pistas ou 1 ♥ depois de corrigires um erro. Cada problema só conta uma vez.</p>
@@ -2114,6 +2116,7 @@ function takePrize(j){
  wallet.h-=price;wallet.history.unshift({label,price,date:new Date().toLocaleDateString('pt-PT'),done:false});keepWallet();draw();heartShop();fx('win')
 }
 function familyLogin(){
+ if(window.JDGame)return JDGame.go("#pais");
  modal(`<h2>Área dos pais</h2><p>Introduza a palavra-passe dos pais desta ilha.</p><form id="parents"><input type="password" id="secret" placeholder="Palavra-passe" required><button class="cmd main">Entrar</button></form><p id="badpin"></p>`)
  $('parents').onsubmit=e=>{e.preventDefault();if(abreCom($('secret').value))familyDesk();else $('badpin').textContent='Palavra-passe incorreta.'};$('secret').focus()
 }

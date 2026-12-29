@@ -39678,11 +39678,13 @@ float fb(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.2)*.
   };
   var premio = (t) => t === 1 ? 3 : t === 2 ? 2 : 1;
   function registar(id, t, s, extra = 0) {
+    var _a;
     if (S3.des[id]) return 0;
     const b = extra || premio(t);
     S3.des[id] = { t, s: Math.round(s), d: (/* @__PURE__ */ new Date()).toLocaleDateString("sv-SE") };
     S3.bol += b;
     S3.ganhas += b;
+    (_a = window.JDGame) == null ? void 0 : _a.award("des:" + id, b);
     guardar();
     return b;
   }
@@ -40669,6 +40671,7 @@ float fb(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.2)*.
     }], ["Pais", pais]]);
   }
   function pais(c) {
+    if (window.JDGame) return JDGame.go("#pais");
     const a = 12 + Math.random() * 7 | 0, b = 6 + Math.random() * 3 | 0;
     const i = h("input", "escreve");
     i.inputMode = "numeric";

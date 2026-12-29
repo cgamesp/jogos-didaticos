@@ -28,7 +28,7 @@ export const nD=()=>Object.keys(S.des).length;
 const NIV=[[0,'Aprendiz do vale'],[10,'Olhos atentos'],[30,'Caderno na mão'],[55,'Exploração a sério'],[85,'Mente de cientista'],[120,'Naturalista'],[150,'Guardiã do Vale']];
 export const nivel=(n=nD())=>{let i=0;while(NIV[i+1]&&n>=NIV[i+1][0])i++;const a=NIV[i][0],b=NIV[i+1]?NIV[i+1][0]:totD;return{i,nome:NIV[i][1],p:Math.min(1,(n-a)/(b-a))}};
 export const premio=t=>t===1?3:t===2?2:1;
-export function registar(id,t,s,extra=0){if(S.des[id])return 0;const b=(extra||premio(t));S.des[id]={t,s:Math.round(s),d:new Date().toLocaleDateString('sv-SE')};S.bol+=b;S.ganhas+=b;guardar();return b}
+export function registar(id,t,s,extra=0){if(S.des[id])return 0;const b=(extra||premio(t));S.des[id]={t,s:Math.round(s),d:new Date().toLocaleDateString('sv-SE')};S.bol+=b;S.ganhas+=b;window.JDGame?.award("des:"+id,b);guardar();return b}
 export function* todos(){for(const r of REGS){for(let m=0;m<r.missoes.length;m++)for(let d=0;d<r.missoes[m].des.length;d++)yield{r,m,d,id:idD(r,m,d),des:r.missoes[m].des[d]};for(const e of r.enigmas)yield{r,e,id:e.id,des:e.d}}}
 // as gravações dizem «Íris» e «Floco»; com outros nomes usa-se a versão que diz «menina» e «cãozinho»
 export const trocado=t=>/\{menina\}/.test(t)&&!!S.menina&&S.menina!=='Íris'||/\{cao\}/.test(t)&&!!S.cao&&S.cao!=='Floco';
