@@ -32,7 +32,8 @@ async function fetchJSON(path:string, method="GET", body?:unknown, actor?:string
  if(!r.ok) {
    if(actor) throw new HttpError(401,"Sessão inválida ou expirada.");
    console.error("API",path.split("?")[0],r.status);
-   throw new HttpError(r.status===409?409:400,r.status===409?"Já existe um registo com estes dados.":"Não foi possível terminar a operação.");
+   const duplicate=r.status===409||["email_exists","user_already_exists"].includes(data?.error_code||data?.code);
+   throw new HttpError(duplicate?409:400,duplicate?"Já existe um registo com estes dados.":"Não foi possível terminar a operação.");
  }
  return data;
 }
@@ -41,6 +42,28 @@ const rpc=(fn:string,body:unknown)=>table("rpc/"+fn,"POST",body);
 const one=(data:any)=>Array.isArray(data)?data[0]||null:null;
 const playerById=async(id:string)=>one(await table("jd_players?id="+eq(id)));
 const parentById=async(id:string)=>one(await table("jd_parents?id="+eq(id)));
+// O limite é persistente e guarda apenas uma identificação pseudonimizada da origem,
+// não o IP nem a palavra-passe. O limite global também protege contra origens variadas.
+async function registrationBucket(req:Request) {
+ const ip=(req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")?.split(",")[0]||"unknown").trim().slice(0,128);
+ const enc=new TextEncoder();
+ const k=await crypto.subtle.importKey("raw",enc.encode(admin),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const mac=await crypto.subtle.sign("HMAC",k,enc.encode("jd-signup:"+ip));
+ return Array.from(new Uint8Array(mac),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function createParent(username:string,password:string,invited:boolean) {
+ let created:string|null=null;
+ try {
+   const u=await fetchJSON("/auth/v1/admin/users","POST",{email:username+"@parents.example.com",password,email_confirm:true});
+   created=uuid(u.id||u.user?.id);
+   if(invited)await rpc("jd_init_parent",{p_id:created});
+   else await table("jd_parents","POST",{id:created});
+ } catch(e) {
+   if(created){try{await fetchJSON("/auth/v1/admin/users/"+created,"DELETE");}catch{}}
+   throw e;
+ }
+}
+
 async function details(player:any, full=false) {
  const q=await Promise.all([
   table("jd_game_state?player_id="+eq(player.id)+"&select="+(full?"*":"game,revision,imported,updated_at")),
@@ -56,14 +79,21 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return respond({error:"Método inválido."},405);
  try {
  const raw=await req.text(); check(raw.length<5000000);const a=JSON.parse(raw);
+ if(a.action==="register_parent"){
+   const username=name(a.username,32).toLowerCase();check(/^[a-z0-9][a-z0-9_-]{2,31}$/.test(username),"Usa 3–32 letras sem acentos, algarismos, hífen ou sublinhado.");
+   const password=a.password;check(typeof password==="string"&&password.length>=12&&password.length<=128,"A palavra-passe deve ter entre 12 e 128 caracteres.");
+   if(!await rpc("jd_allow_public_registration",{p_bucket:await registrationBucket(req)}))throw new HttpError(429,"Foram efetuadas demasiadas tentativas. Tenta novamente mais tarde.");
+   try {await createParent(username,password,false);}
+   catch(e){if(e instanceof HttpError&&e.status===409)throw new HttpError(409,"Nome de utilizador indisponível.");throw e;}
+   return respond({ok:true});
+ }
  if(a.action==="setup_parent"){
    const code=a.code;check(typeof code==="string"&&code.length>=24&&code.length<=150,"Código de ativação inválido.");
    const username=name(a.username,32).toLowerCase();check(/^[a-z0-9][a-z0-9_-]{2,31}$/.test(username),"Usa 3–32 letras sem acentos, algarismos, hífen ou sublinhado.");
    const password=a.password;check(typeof password==="string"&&password.length>=8&&password.length<=128,"A palavra-passe deve ter pelo menos 8 caracteres.");
    if(!await rpc("jd_claim_setup",{p_code:code}))throw new HttpError(403,"Código de ativação inválido, expirado ou já utilizado.");
-   let created:string|null=null;
-   try {const u=await fetchJSON("/auth/v1/admin/users","POST",{email:username+"@parents.example.com",password,email_confirm:true});created=uuid(u.id||u.user?.id);await rpc("jd_init_parent",{p_id:created});return respond({ok:true});}
-   catch(e){if(created){try{await fetchJSON("/auth/v1/admin/users/"+created,"DELETE");}catch{}}await rpc("jd_release_setup",{p_code:code});throw e;}
+   try {await createParent(username,password,true);return respond({ok:true});}
+   catch(e){await rpc("jd_release_setup",{p_code:code});throw e;}
  }
  const token=req.headers.get("authorization");
  if(!token||!token.startsWith("Bearer ")||token.slice(7).split(".").length!==3)throw new HttpError(401,"Inicia sessão.");

@@ -70,5 +70,5 @@
     const safe=JSON.parse(JSON.stringify(result));if(game==='matematica'&&safe[games[game].keys[0]]){const v=safe[games[game].keys[0]];delete v.pin;delete v.pres;v.vales=[];delete v.prem}if(game==='ilha'&&safe[games[game].keys[1]]){const v=safe[games[game].keys[1]];delete v.pin;v.history=[];v.items=[]}
     return {state:safe,balance,vouchers:vouchers.map(v=>({name:v.n||v.label,price:v.c||v.price,delivered:!!(v.ok||v.done)}))};
   }
-  window.JD={games,read,write,uuid,session,login,logout,api,setup:(username,password,code)=>req('/functions/v1/jogos',{action:'setup_parent',username,password,code}),prepare,loadQueue,saveQueue,flush,oldState,launchKey};
+  window.JD={games,read,write,uuid,session,login,logout,api,setup:(username,password,code)=>req('/functions/v1/jogos',{action:'setup_parent',username,password,code}),registerParent:(username,password)=>req('/functions/v1/jogos',{action:'register_parent',username,password}),prepare,loadQueue,saveQueue,flush,oldState,launchKey};
 })();
