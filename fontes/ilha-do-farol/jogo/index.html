@@ -7592,27 +7592,46 @@ function roomTick(dt){
 let fireNodes=[],fireBlend=0,fireFrame=-1
 const firePlane=new Tr(1,1)
 function fireCanvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function paintFlame(c,phase){
- let g=c.getContext('2d'),w=c.width,h=c.height
- g.clearRect(0,0,w,h);g.save();g.scale(w/128,h/256)
- const sway=Math.sin(phase)*13,tw=Math.cos(phase*1.6)*11
- function tongue(fill,x,y,ww,hh,lean){
-  g.save();g.translate(x,y);g.scale(ww/100,hh/220)
-  g.beginPath();g.moveTo(-43,0);g.bezierCurveTo(-75,-42,-23,-72,-40,-113);g.bezierCurveTo(-12,-99,-21,-152,lean,-220);g.bezierCurveTo(lean+24,-145,40,-129,23,-98);g.bezierCurveTo(68,-71,62,-18,42,0);g.bezierCurveTo(25,18,-20,18,-43,0);g.closePath();g.fillStyle=fill;g.fill();g.restore()
- }
- let outer=g.createLinearGradient(0,18,0,242)
- outer.addColorStop(0,'rgba(250,80,10,0)');outer.addColorStop(.21,'rgba(241,69,12,.85)');outer.addColorStop(.57,'#ed4b10');outer.addColorStop(1,'#ffb239')
- tongue(outer,62,233,99,212,sway)
- let middle=g.createLinearGradient(0,65,0,244)
- middle.addColorStop(0,'rgba(255,154,10,.05)');middle.addColorStop(.28,'#ff9b0a');middle.addColorStop(1,'#ffe047')
- tongue(middle,58,236,63,149,tw)
- let inner=g.createLinearGradient(0,130,0,245)
- inner.addColorStop(0,'rgba(255,235,114,.05)');inner.addColorStop(.3,'#ffdc45');inner.addColorStop(1,'#fff6be')
- tongue(inner,65,239,35,102,-tw)
- g.restore()
+// A small procedural flame texture. Turbulent, tapered tongues move upwards;
+// the edge dissolves into transparent red, with orange, yellow and white heat inside.
+function fireNoise(x,y){
+ let ix=Math.floor(x),iy=Math.floor(y),u=x-ix,v=y-iy
+ u=u*u*(3-2*u);v=v*v*(3-2*v)
+ const hash=(a,b)=>{let n=Math.imul(a,374761393)+Math.imul(b,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295}
+ return (hash(ix,iy)*(1-u)+hash(ix+1,iy)*u)*(1-v)+(hash(ix,iy+1)*(1-u)+hash(ix+1,iy+1)*u)*v
 }
-const flameCanvases=Array.from({length:4},()=>fireCanvas(128,256))
-const flameTextures=flameCanvases.map(c=>new $i(c))
+function paintFlame(c,phase){
+ const g=c.getContext('2d'),w=c.width,h=c.height,im=g.createImageData(w,h),t=phase*.23,clamp=x=>Math.max(0,Math.min(1,x))
+ const tongues=[[-.42,.77,.49],[.01,.99,.57],[.40,.69,.43]]
+ for(let py=0;py<h;py++){
+  const y=1-py/(h-1)
+  for(let px=0;px<w;px++){
+   const x=(px/(w-1)-.5)*2
+   const n1=fireNoise(x*3.9+t*.17,y*8.0-t*2.7),n2=fireNoise(x*10.4-t*.36,y*16.0-t*4.8)
+   let field=-1
+   for(let j=0;j<tongues.length;j++){
+    const [center,peak,spread]=tongues[j],height=peak+.10*Math.sin(phase*1.1+j*2.6)
+    if(y>height+.08)continue
+    let u=clamp(y/height)
+    const lean=(Math.sin(y*12-phase+j*2.4)*.13+Math.sin(phase*.8+j)*.11)*u
+    const width=spread*(1-.83*u)*(.81+.32*n1)
+    const q=(1-Math.abs(x-center*(1-u*.48)-lean-(n2-.5)*.11*u)/width)*(1-u*.60)
+    field=Math.max(field,q+(n1-.43)*.38+(n2-.5)*.13)
+   }
+   const edge=clamp(field*4.0),alpha=edge*clamp(y*14)*clamp((1-y)*12)
+   if(alpha<.005)continue
+   const heat=clamp(field*.98+(1-y)*.20+n1*.12)
+   let red=255,green,blue
+   if(heat<.38){green=25+heat*215;blue=5+heat*13}
+   else if(heat<.74){green=107+(heat-.38)*330;blue=10+(heat-.38)*94}
+   else {green=226+(heat-.74)*110;blue=44+(heat-.74)*700}
+   const k=(py*w+px)*4;im.data[k]=red;im.data[k+1]=Math.min(255,green);im.data[k+2]=Math.min(255,blue);im.data[k+3]=Math.round(255*alpha)
+  }
+ }
+ g.putImageData(im,0,0)
+}
+const flameCanvases=Array.from({length:4},()=>fireCanvas(88,160))
+const flameTextures=flameCanvases.map(c=>{let t=new $i(c);t.colorSpace="srgb";return t})
 const smokeCanvas=fireCanvas(96,96),smokeCtx=smokeCanvas.getContext('2d')
 for(let i=0;i<7;i++){
  let x=48+Math.sin(i*2.4)*17,y=48+Math.cos(i*2.4)*17,r=25+i%3*3,g=smokeCtx.createRadialGradient(x,y,0,x,y,r)
@@ -7620,20 +7639,33 @@ for(let i=0;i<7;i++){
  smokeCtx.fillStyle=g;smokeCtx.fillRect(0,0,96,96)
 }
 const smokeTexture=new $i(smokeCanvas)
-function fireBillboard(parent,map){let m=new Ji({map,transparent:true,depthWrite:false,side:2,opacity:1,toneMapped:false}),o=new te(firePlane,m);parent.add(o);return o}
+function fireBillboard(parent,map,isFlame=false){
+ let m=new Ji({map,transparent:true,depthWrite:false,side:2,opacity:1,toneMapped:false,fog:!isFlame}),o=new te(firePlane,m)
+ // Draw flames after the thinner smoke, but keep depth testing against scenery.
+ o.renderOrder=isFlame?6:5;parent.add(o);return o
+}
 function prepareFire(){
  const trees=rawNodes.filter(a=>!a.m&&!s.cut[a.id]&&Math.hypot(a.x+15,a.z+1.7)<13).sort((a,b)=>Math.hypot(a.x+15,a.z+1.7)-Math.hypot(b.x+15,b.z+1.7)).slice(0,6)
  const places=trees.length?trees:[{x:-15,z:-1.7,y:relief(-15,-1.7)}]
  for(let i=0;i<places.length;i++){
   const a=places[i],group=Te(ml,a.x,a.y,a.z),flames=[],smoke=[],embers=[]
-  const patch=Re(group,0x46382c,0,.015,0,2.8,.038,2.55)
-  for(let j=0;j<4;j++){
-   let f=xn?fireBillboard(group,flameTextures[(i+j)%4]):Re(group,j%2?0xffab2e:0xf25b20,0,0,0,.7,1.5,.7)
+  // Match the flames to the actual tree crown so they aren't hidden by foliage.
+  let top=3.7,radius=1.35
+  if(a.mesh)for(const child of a.mesh.children){
+   const geo=child.geometry;if(!geo)continue
+   if(!geo.boundingBox)geo.computeBoundingBox()
+   const box=geo.boundingBox,k=a.mesh.scale.y
+   top=Math.max(top,Math.min(8,box.max.y*k))
+   radius=Math.max(radius,Math.min(3.2,Math.max(Math.abs(box.min.x),Math.abs(box.max.x),Math.abs(box.min.z),Math.abs(box.max.z))*k))
+  }
+  Re(group,0x46382c,0,.018,0,Math.max(3,radius*2.35),.043,Math.max(3,radius*2.35))
+  for(let j=0;j<5;j++){
+   let f=xn?fireBillboard(group,flameTextures[(i+j)%4],true):Re(group,j%2?0xffc42c:0xff4b12,0,0,0,.7,1.5,.7)
    flames.push(f)
   }
-  for(let j=0;j<7;j++)smoke.push(xn?fireBillboard(group,smokeTexture):Re(group,0x736d67,0,0,0,.6,.6,.6))
-  for(let j=0;j<5;j++)embers.push(Re(group,0xffa53a,0,0,0,.07,.07,.07))
-  fireNodes.push({group,flames,smoke,embers})
+  for(let j=0;j<5;j++)smoke.push(xn?fireBillboard(group,smokeTexture):Re(group,0x938a82,0,0,0,.6,.6,.6))
+  for(let j=0;j<9;j++)embers.push(Re(group,j%2?0xffd345:0xff6d20,0,0,0,.09,.09,.09))
+  fireNodes.push({group,flames,smoke,embers,top,radius})
  }
 }
 function clearFire(){
@@ -7649,24 +7681,30 @@ function updateFire(dt,active){
  const frame=Math.floor(Cn*12)
  if(frame!==fireFrame){fireFrame=frame;for(let i=0;i<4;i++){paintFlame(flameCanvases[i],Cn*8+i*1.7);flameTextures[i].needsUpdate=true}}
  for(let i=0;i<fireNodes.length;i++){
-  let {flames,smoke,embers}=fireNodes[i]
+  let {group,flames,smoke,embers,top,radius}=fireNodes[i]
+  // Wrap fire around trunk and crown, with flames on the visible side of the tree.
+  const dx=en.position.x-group.position.x,dz=en.position.z-group.position.z,d=Math.hypot(dx,dz)||1
+  const ux=dx/d,uz=dz/d
   for(let j=0;j<flames.length;j++){
-   const f=flames[j],phase=i*2.9+j*2.4,wave=Math.sin(Cn*7+phase),height=(1.68+.54*wave+.2*j)*fireBlend
-   f.position.set(Math.cos(phase)*.71,height*.47,Math.sin(phase)*.65)
-   f.scale.set((.92+.19*wave)*fireBlend,height,xn?1:.56*fireBlend)
+   const f=flames[j],phase=i*2.9+j*2.4,wave=Math.sin(Cn*7+phase),crown=j>=3
+   const base=crown?top*.37:0
+   const height=(crown?top*.61:top*.62+.65)*(1+.13*wave)*fireBlend
+   const front=Math.min(radius*(crown?.77:.66)+.24,d*.53),side=(j%3-1)*radius*.66+(crown?radius*.32:0)
+   f.position.set(ux*front+uz*side,base+height*.48,uz*front-ux*side)
+   f.scale.set((radius*.55+.77+.24*wave)*(crown?.83:1)*fireBlend,height,xn?1:(.79+.31*wave)*fireBlend)
    if(xn){f.quaternion.copy(en.quaternion);f.material.opacity=fireBlend}
   }
   for(let j=0;j<smoke.length;j++){
-   const f=smoke[j],p=(Cn*.32+j/7+i*.09)%1,width=(.55+2*p)*fireBlend
-   f.position.set(.13*Math.sin(p*8+i)+p*1.35,1.45+p*4.9,.26*Math.cos(i+p*5)+p*.34)
+   const f=smoke[j],p=(Cn*.26+j/5+i*.09)%1,width=(1.03+1.7*p)*fireBlend
+   f.position.set(.18*Math.sin(p*8+i)+p*1.8,top+.45+p*4.6,.24*Math.cos(i+p*5)+p*.42)
    f.scale.set(width,width,xn?1:width)
-   if(xn){f.quaternion.copy(en.quaternion);f.material.opacity=fireBlend*Math.sin(p*Math.PI)*.74}
+   if(xn){f.quaternion.copy(en.quaternion);f.material.opacity=fireBlend*Math.sin(p*Math.PI)*.45}
    else f.visible=fireBlend>.2
   }
   for(let j=0;j<embers.length;j++){
    const o=embers[j],p=(Cn*.75+j*.21+i*.13)%1
-   o.position.set(Math.sin(j*3.1+i)*(.65+p*.6),.25+p*2.6,Math.cos(j*2.4+i)*.75)
-   o.scale.setScalar(.055*(1-p)*fireBlend)
+   o.position.set(Math.sin(j*3.1+i)*(radius*.73+p*.6),.45+p*(top+1.8),Math.cos(j*2.4+i)*radius*.75)
+   o.scale.setScalar(.13*(1-p)*fireBlend)
   }
  }
 }
