@@ -4,7 +4,7 @@ import {mundo,altura,chao,agua,smooth,criarBase,colidir,atualizarMundo,desenharM
 import {luzes} from './luz.js';
 import {montar,CENAS,portalLuz} from './epoca.js';
 import {criarPessoa,criarCao,vestirEpoca} from './personagens.js';
-import {prepararObjetos,criarObjeto,fotografar} from './objetos.js';
+import {prepararObjetos,criarObjeto,fotografar,estudio} from './objetos.js';
 import * as E from './estado.js';
 import {NIVEIS,niv,ind,f,idD,idM,idR,missaoAtual,desafioAtual,prontas,passou} from './estado.js';
 import {abrirDesafio,h,baralhar} from './desafios.js';
@@ -16,6 +16,10 @@ import {conta} from './icones.js';
 import {viver,porSinal,animarSinal,sitioDe} from './momentos.js';
 import {MOMENTOS} from './conteudo/momentos.js';
 import {oficioDe} from './conteudo/oficios.js';
+import './tipos.js';
+import {SITIOS} from './sitios.js';
+import {fixosDe} from './palcos.js';
+import * as SO from './sotao.js';
 const $=s=>document.querySelector(s), V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp;
 const tatil=matchMedia('(pointer:coarse)').matches;
 const JA=()=>E.S;
@@ -51,6 +55,8 @@ async function abrir(n,pos){
   J.npcs=await Promise.all(n.npcs.map(async([m,nome,curto],i)=>{const P=elenco[m]||(elenco[m]=await criarPessoa(m)),[x,z,a]=ep.npcs[i];P.p=V(x,chao(x,z),z);P.g.position.copy(P.p);P.ang=P.g.rotation.y=a;P.a0=a;P.nome=nome;P.curto=curto;P.id=m;P.i=i;P.viu=0;if(!P.marca){P.marca=marca();P.g.add(P.marca)}P.marca.position.y=P.alt+.42;cena.add(P.g);return P}));
   mundo.figs.forEach((P,i)=>{P.fig=i;P.a0=P.ang;P.falou=0;P.viu=0});J.gente=[...J.npcs,...mundo.figs];
   n.enigmas.forEach((e,i)=>{const[x,z]=ep.vest[i],o=porObj(e.m,x,z,(x*7.3)%6.28);o.e=e;o.tipo='enigma';J.enig.push(o)});
+  // impostor do tempo: fica no sítio até ser descoberto
+  if(J.imp)cena.remove(J.imp.g,J.imp.s);J.imp=null;if(!s.imp[n.id]){const[x,z]=SITIOS[n.id][2],o=porObj(n.imp.m,x,z,(x*5.1+z)%6.28);cena.remove(o.s);o.g.scale.multiplyScalar(1.15);J.imp=o}
   porSinal(cena,ep);J.mapa=desenharMapa();await roupar();vestir();
   const[x,z,a]=pos||ep.ini;por(x,z,pos?(pos[2]??0):a);atualizarBuscas();atualizarMarcas();portalLuz.value=passou(n)?1:prontas(n)?.65:.3;musicaDe(n.id);if(s.op.voz){pacote(n.id);pacote('comum')}}
 // roupa: a da época, a de hoje ou outra já conquistada
@@ -58,8 +64,13 @@ export async function roupar(){const u=JA().usa.roupa||'epoca';await vestirEpoca
 export async function viajar(n,{salta}={}){if(J.viagem)return;J.viagem=1;J.modo='painel';UI.acao(null);UI.viagem(n);tocar('portal');const t=performance.now();await new Promise(r=>setTimeout(r,480));
   try{await abrir(n,null)}catch(e){console.error(e);J.viagem=0;UI.viagem(null);return UI.erro('Não foi possível abrir esta época. Recarrega a página: o progresso está guardado.')}
   const s=JA(),nova=!s.vis[n.id];s.vis[n.id]=1;s.pos=null;gravarPos();R.render(cena,C);const falta=(J.teste?0:1500)-(performance.now()-t);if(falta>0)await new Promise(r=>setTimeout(r,falta));
-  J.viagem=0;UI.viagem(null);J.modo='livre';atualizar();if(nova&&!salta)await chegada(n);else UI.lugar(n);if(!s.mom[n.id]&&!J.teste)setTimeout(()=>J.modo==='livre'&&J.n===n&&!s.mom[n.id]&&UI.aviso('Procura a ampulheta dourada: há um momento da História para viver aqui.',7000),4200)}
-async function chegada(n){J.modo='painel';await UI.falar('',[n.cena,n.fio].map(f),null,null,n.cor);J.modo='livre';UI.lugar(n);atualizar()}
+  J.viagem=0;UI.viagem(null);J.modo='livre';atualizar();if(nova&&!salta)await chegada(n);else UI.lugar(n);if(s.mom[n.id])return;if(!s.mom[n.id]&&!J.teste)setTimeout(()=>J.modo==='livre'&&J.n===n&&!s.mom[n.id]&&UI.aviso('Procura a ampulheta dourada: há um momento da História para viver aqui.',7000),4200)}
+async function chegada(n){J.modo='painel';await UI.falar('',[n.cena,n.fio].map(f),null,null,n.cor);J.modo='livre';UI.lugar(n);atualizar();
+  // a época começa pela cena: primeiro vê-se acontecer, depois estuda-se
+  if(!JA().mom[n.id]&&MOMENTOS[n.id]&&!J.teste){await new Promise(r=>setTimeout(r,1400));if(J.modo==='livre'&&J.n===n)await momento()}}
+// o sótão da avó: base da viagem
+export const SOTAO=SO;
+export function sotao(o){return new Promise(ok=>{if(J.modo!=='livre'&&!o)return ok();J.modo='painel';UI.cortina(()=>SO.entrar(J,{...o,fim:()=>{atualizar();ok()}}))})}
 function medir(){const w=innerWidth,hh=innerHeight;R.setPixelRatio(J.px);R.setSize(w,hh,false);C.aspect=w/hh;C.fov=w<hh?66:55;C.updateProjectionMatrix();J.desv=null}
 function marca(){const c=document.createElement('canvas');c.width=c.height=128;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.setScalar(.42);s.c=c;return s}
 function pintarMarca(s,tx,cor){if(s.tx===tx+cor)return;s.tx=tx+cor;s.visible=!!tx;if(!tx)return;const x=s.c.getContext('2d');x.clearRect(0,0,128,128);x.fillStyle='#fff';x.beginPath();x.arc(64,56,50,0,7);x.moveTo(44,96);x.lineTo(64,126);x.lineTo(84,96);x.fill();x.fillStyle=cor;x.beginPath();x.arc(64,56,42,0,7);x.fill();x.fillStyle='#fff';x.font='800 58px Nunito,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(tx,64,60);s.material.map.needsUpdate=true}
@@ -144,7 +155,7 @@ function desvio(x,y,k){const v=J.desvio||(J.desvio=[0,0]);v[0]+=(x-v[0])*k;v[1]+
 export function largarCamara(){J.deC.copy(C.position);J.deO.copy(J.olha);J.volta=1}
 // ---------- ciclo
 let lento=0,nf=0,nt=0;
-function quadro(t){const dt=Math.min(.05,(t-ult)/1000||.016);const real=(t-ult)||16;ult=t;if(document.body.classList.contains('tapado'))return;passo(dt);R.render(cena,C);
+function quadro(t){const dt=Math.min(.05,(t-ult)/1000||.016);const real=(t-ult)||16;ult=t;if(document.body.classList.contains('tapado'))return;if(J.modo==='sotao'){SO.passoSotao(dt);R.render(SO.cenaSotao(),C);return}passo(dt);R.render(cena,C);
   if(J.modo==='livre'&&real<400){nf++;nt+=real;if(nf>=50){const m=nt/nf;nf=nt=0;if(m>30&&J.px>.65){J.px=Math.max(.65,J.px*.86);medir();lento++}else if(m<17.5&&lento<3&&J.px<Math.min(devicePixelRatio||1,QUAL[qual].px)){J.px=Math.min(J.px*1.08,QUAL[qual].px,devicePixelRatio||1);medir()}}}}
 export function passo(dt){relogio+=dt;const s=JA();if(J.modo==='livre'||J.modo==='conversa')s.tempo+=dt;
   andar(dt);moverCao(dt);festas(dt);
@@ -165,12 +176,13 @@ function perto(){const p=J.p;let b=null,bd=9;const t=(o,x,z,r)=>{const d=Math.hy
   for(const n of mundo.figs)if(!n.falou)t({t:'fig',n,txt:'Conversar'},n.p.x,n.p.z,2.3);
   for(const o of J.objs)t({t:'busca',o,txt:'Observar: '+o.q.n},o.x,o.z,2.6);
   for(const o of J.enig)t({t:'enigma',o,txt:JA().enig[o.e.id]?'Rever: '+o.e.n:'Investigar'},o.x,o.z,2.6);
+  if(J.imp)t({t:'impostor',txt:'O que é isto?'},J.imp.x,J.imp.z,2.1);
   const mo=MOMENTOS[J.n.id],si=sitioDe(J.n.id);if(mo&&si)t({t:'momento',txt:(JA().mom[J.n.id]?'Rever: ':'Viver: ')+mo.n},si[0],si[1],2.8);
   if(!b)for(const[k,x,z]of mundo.oficios||[])t({t:'oficio',k,txt:'Observar o trabalho'},x,z,2.9);
   const[a,c]=J.ep.portal;t({t:'portal',txt:passou(J.n)?'Atravessar o portal':prontas(J.n)?'Fazer a Prova do Tempo':'Ver o portal'},a,c,4);
   if(J.festa)b=null;else if(!b&&J.parado>1.4&&!J.farejo&&Math.hypot(cao.p.x-p.x,cao.p.z-p.z)<1.9)b={t:'cao',txt:'Fazer festas'};
   J.ao=b;UI.acao(b)}
-export function agir(){const a=J.ao;if(J.modo!=='livre'||!a)return;if(a.t==='npc')conversar(a.n);else if(a.t==='fig')figurante(a.n);else if(a.t==='busca')achado(a.o);else if(a.t==='enigma')enigma(a.o);else if(a.t==='portal')portal();else if(a.t==='momento')momento();else if(a.t==='oficio')observar(a.k);else{const c=cao.p,p=J.p,ang=Math.atan2(c.x-p.x,c.z-p.z),lado=Math.sin(J.cam.yaw-ang)>=0?1:-1;J.festa={t:0,ang,lado};cao.feliz=7;J.parado=0;UI.acao(null)}}
+export function agir(){const a=J.ao;if(J.modo!=='livre'||!a)return;if(a.t==='npc')conversar(a.n);else if(a.t==='fig')figurante(a.n);else if(a.t==='busca')achado(a.o);else if(a.t==='enigma')enigma(a.o);else if(a.t==='portal')portal();else if(a.t==='momento')momento();else if(a.t==='impostor')impostor();else if(a.t==='oficio')observar(a.k);else{const c=cao.p,p=J.p,ang=Math.atan2(c.x-p.x,c.z-p.z),lado=Math.sin(J.cam.yaw-ang)>=0?1:-1;J.festa={t:0,ang,lado};cao.feliz=7;J.parado=0;UI.acao(null)}}
 function festas(dt){const F=J.festa;if(!F)return;if(J.modo!=='livre'){J.festa=null;return}F.t+=dt;festejar(menina,cao,F);if(F.t>1.2&&!F.fez){F.fez=1;tocar('latido',1);cao.late=.35;UI.coracoes()}if(F.t>3.0&&!F.fez2){F.fez2=1;UI.coracoes()}if(F.t>=DURA){J.festa=null;J.parado=.2;largarCamara()}}
 // objetivo atual
 export function objetivo(){const s=JA(),n=J.n;if(!s.menina)return null;const m=missaoAtual(n),[a,c]=J.ep.portal;
@@ -207,7 +219,7 @@ function ganhar(b){tocar('conta');UI.hud(b)}
 async function concluir(P,n,m){const s=JA(),k=idM(n,m);if(!s.mis[k]){s.mis[k]=1;s.con+=5;s.ganhas+=5;E.guardar();tocar('missao');UI.faixa('Missão completa',n.missoes[m].n+'  +5',n.cor,1);cao.feliz=6;cao.pulo=1.6;menina.acenar=1.5}
   await dizer(P,n.missoes[m].fim);UI.hud();
   if(!prontas(n)){const q=n.missoes[missaoAtual(n)];if(q.quem===P.i){const c=await UI.escolha('Continuar com '+P.curto+'?','A próxima missão é «'+q.n+'».',['Continuar já','Explorar primeiro']);if(c===0){J.modo='livre';J.com=null;atualizar();return conversar(P)}}}
-  sairConversa();if(prontas(n)&&!passou(n))UI.aviso('Todas as missões desta época estão feitas. O portal chama por ti!',6000)}
+  sairConversa();if(E.feitas(n)===1&&!s.imp[n.id])setTimeout(()=>J.modo==='livre'&&UI.aviso('Há um impostor do tempo nesta época: uma coisa que ainda não podia existir. A pista está no caderno.',7500),1500);if(prontas(n)&&!passou(n))UI.aviso('Todas as missões desta época estão feitas. O portal chama por ti!',6000)}
 // ---------- objetos das missões
 async function achado(o){const b=o.b,q=o.q,s=JA();J.modo='painel';menina.falar=.8;const r=await UI.ficha({foto:fotografar(q.m),titulo:q.n,txt:b.des.q,bot:['Escolher este','Deixar aqui']});
   if(r!==0){J.modo='livre';return}const col=s.col[b.id]||(s.col[b.id]={v:[],e:0});if(!col.v.includes(o.i))col.v.push(o.i);cena.remove(o.g,o.s);J.objs.splice(J.objs.indexOf(o),1);if(!q.ok)col.e++;E.guardar();tocar(q.ok?'achado':'errado');cao.feliz=q.ok?3:0;J.eco=0;
@@ -218,6 +230,11 @@ async function enigma(o){const e=o.e,s=JA(),ja=!!s.enig[e.id];J.modo='painel';J.
   tocar('achado');const c=await UI.ficha({foto:fotografar(e.m),titulo:e.n,txt:e.c,nota:'Um vestígio! Responde à pergunta para o guardares no caderno.',bot:['Ver a pergunta','Agora não']});if(c!==0){J.modo='livre';return}
   const t=await UI.comPainel(p=>abrirDesafio(e.d,{titulo:'Vestígio: '+e.n,foto:fotografar(e.m),painel:p,f,som:tocar,teste:J.teste,premio:premioDe(e.id,s.tempo,4)}));J.eco=0;
   if(t!==null){s.enig[e.id]=1;E.guardar();UI.aviso(`«${e.n}» guardado no caderno: ${J.enig.filter(q=>s.enig[q.e.id]).length} de ${J.enig.length} vestígios desta época.`)}J.modo='livre';atualizar()}
+// ---------- impostor do tempo
+async function impostor(){const n=J.n,s=JA(),I=n.imp,o=J.imp;J.modo='painel';J.farejo=null;tocar('achado');const c=await UI.ficha({foto:fotografar(I.m),titulo:I.n,txt:'Estás em '+n.nome+', '+n.data+'. Isto já podia existir aqui?',bot:['É um impostor do tempo!','Sim, pertence aqui']});
+  if(c!==0){await UI.ficha({titulo:'Olha outra vez',txt:'Pensa no que já se sabia fazer nesta época e no que só apareceu depois.',bot:['Está bem']});J.modo='livre';return}
+  await UI.ficha({foto:fotografar(I.m),titulo:'Apanhado!',txt:I.t,nota:'Uma coisa fora do seu tempo chama-se anacronismo.',cls:'bom',bot:['Continuar']});
+  const t=await UI.comPainel(p=>abrirDesafio(I.d,{titulo:'Impostor do tempo',foto:fotografar(I.m),painel:p,f,som:tocar,teste:J.teste,premio:premioDe(I.id,s.tempo)}));J.eco=0;if(t!==null){s.imp[n.id]=1;E.guardar();cena.remove(o.g);J.imp=null;cao.feliz=5;const k=NIVEIS.filter(q=>s.imp[q.id]).length;UI.aviso(`Impostor apanhado: ${k} de ${NIVEIS.length}. Fica guardado no sótão.`)}J.modo='livre';atualizar()}
 // ---------- perguntas rápidas: gente da época e Eco do tempo
 const OLA=['Bom dia! De onde vens com essa roupa e esse cão tão bonito?','Olha, uma viajante! Tenho uma dúvida que me anda a moer.','Psst! Se és mesmo do futuro, deves saber isto.','Que os teus caminhos sejam bons. Ajudas-me numa coisa?'];
 const vozDe=P=>{const t=(J.ep.figs[P.fig]||[''])[0],m=['f_aldea','f_mulher','f_moura','f_romana'].includes(t);return'fig_'+(m?'m':'h')+(1+(P.fig+ind(J.n))%2)};
@@ -230,11 +247,13 @@ export async function treinar(lista){let bem=0,n=0;for(const q of lista){n++;con
 export const fazerMomento=(D,id,o)=>fazer(D,id,o);
 export function voltarDaCena([x,z,a]){J.modo='livre';J.volta=0;por(x,z,a);atualizar()}
 export async function momento(direto){if(J.modo!=='livre')return;const n=J.n,M=MOMENTOS[n.id],s=JA(),nova=!s.mom[n.id];
-  const c=direto?0:await UI.ficha({titulo:M.n,txt:M.convite,nota:M.data,cls:'pista',bot:['Viver este momento','Agora não']});if(c!==0){J.modo='livre';return}
+  J.modo='painel';const c=direto?0:await UI.ficha({titulo:M.n,txt:M.convite,nota:M.data,cls:'pista',bot:['Viver este momento','Agora não']});J.modo='livre';if(c!==0)return;
   const fim=await viver({J,fazerMomento,voltarDaCena});J.eco=0;if(!fim)return;J.modo='painel';let e='';if(nova){s.mom[n.id]=1;s.con+=5;s.ganhas+=5;E.guardar();tocar('missao');cao.feliz=6;cao.pulo=1.6;e=h('span');e.innerHTML=`+5 ${conta}`}
   await UI.ficha({titulo:'Para guardar na memória',txt:M.fim,nota:M.data,cls:'bom',premio:e,bot:['Continuar']});J.modo='livre';atualizar()}
 async function observar(k){const n=J.n,s=JA(),[t,x]=oficioDe(n.id,k),q=n.id+'.'+k,nova=!s.obs[q];J.modo='painel';tocar('pagina');let e='';if(nova){s.obs[q]=1;s.con++;s.ganhas++;E.guardar();e=h('span');e.innerHTML=`+1 ${conta}`}
   await UI.ficha({titulo:t,txt:x,premio:e,bot:['Continuar']});J.modo='livre';UI.hud()}
+// sítios de vestígios e impostores (usado para os escolher e para os testar)
+export const livreEm=(x,z)=>{const y=chao(x,z);if(agua(x,z)>y-.02||Math.hypot(x,z)>J.ep.raio-8)return false;tmp.set(x,0,z);colidir(tmp,.8);return Math.hypot(tmp.x-x,tmp.z-z)<.01};
 // ---------- portal
 export const META=5;
 async function portal(){const n=J.n,i=ind(n);J.modo='painel';UI.acao(null);
@@ -247,7 +266,7 @@ async function portal(){const n=J.n,i=ind(n);J.modo='painel';UI.acao(null);
   const g=NIVEIS[i+1];const c=await UI.ficha({foto:'assets/fotos/n_'+g.id+'.webp',titulo:g.nome,txt:g.data,nota:g.tema,cls:'pista',bot:['Atravessar o portal','Ficar mais um pouco']});if(c!==0){J.modo='livre';return}J.modo='livre';return viajar(g)}
 async function fazerProva(n){const L=E.prova(n);let bem=0,k=0;for(const q of L){k++;const t=await UI.comPainel(p=>abrirDesafio(q.des,{titulo:'Prova do Tempo'+(q.r!==n?' · '+q.r.nome:''),passo:`${bem} de ${META} nós`,painel:p,f,som:tocar,teste:J.teste,premio:premioDe(q.id,JA().tempo)}));J.eco=0;if(t===null){UI.aviso('A prova ficou por acabar. Podes tentar outra vez quando quiseres.');return false}if(t===1)bem++;if(bem>=META)break}
   const s=JA();s.prova[n.id]={b:bem,n:k,d:new Date().toLocaleDateString('sv-SE')};s.con+=10;s.ganhas+=10;E.guardar();tocar('missao');J.portalAlvo=1;cao.feliz=8;cao.pulo=2.4;menina.acenar=2.5;UI.hud(10);UI.faixa('Fio recuperado',n.nome+'  +10',n.cor,1);
-  await UI.fio(n,bem,k);return true}
+  await UI.fio(n,bem,k);if(!J.teste)await sotao({n});J.modo='painel';return true}
 // ---------- final
 async function final(){const s=JA();s.fim=new Date().toLocaleDateString('sv-SE');E.guardar();await UI.falar('',['O último nó aperta-se. O fio dourado estica-se até casa, puxa… e de repente cheira a pó e a bolo de laranja.','Estás no sótão da avó Rosa. A tapeçaria está outra vez na parede, e brilha.','«Ah, {menina}», diz a avó. «Eu sabia que um dia ela te ia chamar. A mim também me chamou, quando tinha dez anos.»'].map(f),null,null,'#8a5f22');await UI.tapecaria(true);await UI.certificado();J.modo='livre';atualizar()}
 export function desprender(){const[x,z,a]=J.ep.ini;UI.cortina(()=>{por(x,z,a);J.modo='livre';atualizar()})}
@@ -265,4 +284,4 @@ export function comecar(novo){iniciarSom(JA().op);if(!tocou){tocou=1;ligarToque(
 export const apresentar=()=>chegada(J.n);
 UI.ligar();
 arrancar().catch(e=>{console.error(e);window.__erros.push(String(e&&e.message||e).slice(0,160));window.__mostraErro(document.createElement('canvas').getContext('webgl2')?'Não foi possível abrir o mundo 3D neste aparelho.':'Este aparelho não consegue mostrar o mundo 3D. No iPad é preciso o iPadOS 15 ou mais recente.')});
-window.J=J;window.jogo={E,momento,observar,mundo,podePassar,chao,agua,conversar,agir,passo,viajar,atualizar,buscas,vestir,portal,final,farejar,render:()=>{R.render(cena,C)},parar:()=>R.setAnimationLoop(null)};
+window.J=J;window.jogo={E,estudio,treinar,SO,sotao,livreEm,passa:(x,z)=>{tmp.set(x,0,z);colidir(tmp,.28);return Math.hypot(tmp.x-x,tmp.z-z)<.3},palco:fixosDe,momento,observar,mundo,podePassar,chao,agua,conversar,agir,passo,viajar,atualizar,buscas,vestir,portal,final,farejar,render:()=>{R.render(cena,C)},parar:()=>R.setAnimationLoop(null)};

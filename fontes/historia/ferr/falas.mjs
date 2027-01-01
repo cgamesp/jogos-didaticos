@@ -3,6 +3,7 @@
 import fs from 'fs';
 import {NIVEIS} from '../game/js/conteudo/todos.js';
 import {MOMENTOS} from '../game/js/conteudo/momentos.js';
+import {RECORDA} from '../game/js/conteudo/novos.js';
 import {TRABALHOS} from '../game/js/conteudo/oficios.js';
 const [,,js,saida]=process.argv,L=[],vistos=new Set(),NARR='narrador';
 const add=(p,v,t)=>{if(!t)return;t=String(t);const k=p+'|'+v+'|'+t;if(vistos.has(k))return;vistos.add(k);L.push({p,v,t})};
@@ -16,7 +17,7 @@ for(const n of NIVEIS){const id=n.id,N=n.npcs;
   N.forEach((q,i)=>{const v=q[0];for(const t of ['O fio desta época está inteiro, graças a ti.','Se quiseres recordar alguma coisa, usa o Treino do teu caderno.','Já aprendeste tudo o que tínhamos para te mostrar, {menina}.','Agora vai até ao portal. A Prova do Tempo está à tua espera.','Continuamos onde ficámos?','Vamos a isto, {menina}?','O fio está quase a apanhar-se. Continuamos?'])add(id,v,t);
     if(N.length>1){add(id,v,'Olá, viajante! Ainda bem que vieste.');add(id,v,'Olá outra vez, {menina}!');N.forEach((o,k)=>k!==i&&add(id,v,'Agora quem precisa de ti é '+o[2]+'. Segue a luz dourada.'))}});
   for(const m of n.missoes){const v=N[m.quem][0];m.intro.forEach(t=>add(id,v,t));m.fim.forEach(t=>add(id,v,t));for(const D of m.des)if(D.t==='mundo'){add(id,v,D.q);add(id,v,'Cuidado: há coisas que o fio trouxe da época errada! Se precisares, o {cao} ajuda a farejar. Depois volta aqui.');add(id,NARR,D.e);D.objs.forEach(o=>add(id,NARR,o.p))}}
-  n.enigmas.forEach(e=>add(id,NARR,e.c));
+  n.enigmas.forEach(e=>add(id,NARR,e.c));add(id,NARR,n.imp.t);add('comum',NARR,RECORDA[id][2]);
   const M=MOMENTOS[id];add(id,NARR,M.convite);add(id,NARR,M.fim);
   for(const t of Object.values(TRABALHOS[id]||{}))add(id,NARR,t[1]);
 }
