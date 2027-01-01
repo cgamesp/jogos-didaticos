@@ -27,3 +27,4 @@
 .guardou:after{content:'Guardada no álbum';position:fixed;left:50%;bottom:102px;transform:translateX(-50%);background:#102e40eb;color:#fff;border-radius:14px;padding:8px 16px;font-weight:800;z-index:16}
 .album{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.album button{border:0;padding:4px 4px 12px;background:#fff;box-shadow:0 2px 7px #0003;border-radius:4px}.album img,.grande{width:100%;display:block;border-radius:3px}.guardar{display:inline-block;text-decoration:none;margin:0 8px 8px 0;width:auto!important}
 @media(max-width:700px){.opms{grid-template-columns:repeat(2,1fr)}#navs #make,#navs button{min-width:78px}.faixa{bottom:12px;padding:11px 15px}.faixa p{font-size:16px}.guia #objective{width:min(78vw,330px)!important}.guia #objective span{font-size:13px}.jor th,.jor td{font-size:12px!important;padding:5px 2px!important}}
+.fotomodo #jd-menu,.cena #jd-menu{display:none!important}
