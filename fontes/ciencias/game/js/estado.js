@@ -1,11 +1,13 @@
 // Progresso guardado e contas sobre ele.
 import * as r0 from './conteudo/r0.js';import * as r1 from './conteudo/r1.js';import * as r2 from './conteudo/r2.js';import * as r3 from './conteudo/r3.js';import * as r4 from './conteudo/r4.js';
+import {NOVOS} from './novos.js';
 const T={...r0,...r1,...r2,...r3,...r4};
 export const REGS=['quinta','bosque','charco','avo','pedreira','encosta','moinho','colina','estufa','nascente'].map(k=>T[k]);
+for(const r of REGS)for(const e of NOVOS[r.id]||[])if(!r.enigmas.some(q=>q.id===e.id))r.enigmas.push(e);
 export const VALE=REGS.slice(0,-1), FINAL=REGS.at(-1), reg=id=>REGS.find(r=>r.id===id);
 export const TARDE={estufa:1};
 const CHAVE='valeNascente.v1';
-const novo=()=>({v:1,nc:1,menina:'',cao:'',des:{},mis:{},ini:{},enig:{},obs:{},exp:{},col:{},vis:{},bol:0,ganhas:0,usa:{},tem:{},tempo:0,seg:'',pos:null,fim:0,dias:[],op:{som:true,musica:true,voz:true,legenda:true,qual:'auto'}});
+const novo=()=>({v:1,nc:1,menina:'',cao:'',des:{},mis:{},ini:{},enig:{},obs:{},exp:{},col:{},vis:{},bol:0,ganhas:0,usa:{},tem:{},campo:{f:{},at:null},fotos:{},achados:{},tempo:0,seg:'',pos:null,fim:0,dias:[],op:{som:true,musica:true,voz:true,legenda:true,qual:'auto'}});
 export let S=novo();
 export function carregar(){try{const t=localStorage.getItem(CHAVE);if(t){const o=JSON.parse(t);if(o&&o.v===1){S=juntar(o);if(S.mis['nascente.0']&&!S.fim)S.fim=S.dias.at(-1)||'1';return !!S.menina}}}catch{}return false}
 const juntar=o=>{const n=novo();for(const k in o)n[k]=(n[k]&&typeof n[k]==='object'&&!Array.isArray(n[k]))?{...n[k],...o[k]}:o[k];if(!o.nc&&n.cao==='Pompom')n.cao='Floco';return n}; // nc: o nome de origem do cão passou a Floco
