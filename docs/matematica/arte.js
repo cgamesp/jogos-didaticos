@@ -72,11 +72,11 @@ const S = [
 const local = i => `<svg class="local" viewBox="-8 -10 216 164" aria-hidden="true"><g stroke="#fff" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" fill="#fff" class="orla">${S[i - 1].replace(/stroke="[^"]*"/g, '').replace(/stroke-width="[^"]*"/g, '').replace(/fill="none"/g, 'fill="none" stroke="#fff"')}</g>${S[i - 1]}</svg>`;
 
 /* ───────── A canção: 8 faixas, 4 compassos, 120 bpm ───────── */
-let ctx, out, timer, step = 0, next = 0, on = new Set(), noise, cb;
+let ctx, ganhoG, vol = .5, out, timer, step = 0, next = 0, on = new Set(), noise, cb;
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const CH = [[65, 69, 72, 76], [67, 71, 74, 79], [64, 67, 71, 74], [69, 72, 76, 79]], ROOT = [41, 43, 40, 45];
 const MEL = [[[0, 76, 2], [3, 74, 1], [4, 72, 2], [6, 69, 2], [8, 72, 3], [12, 74, 2], [14, 76, 2]], [[0, 74, 3], [4, 71, 2], [6, 67, 2], [8, 71, 3], [12, 74, 4]], [[0, 71, 2], [3, 72, 1], [4, 74, 2], [6, 76, 2], [8, 79, 3], [12, 76, 2], [14, 74, 2]], [[0, 72, 3], [4, 69, 2], [6, 72, 2], [8, 76, 6]]];
-const init = () => { if (ctx) return; ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createDynamicsCompressor(); const g = ctx.createGain(); g.gain.value = .5; out.connect(g).connect(ctx.destination); noise = ctx.createBuffer(1, ctx.sampleRate * .4, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; };
+const init = () => { if (ctx) return; ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createDynamicsCompressor(); const g = ganhoG = ctx.createGain(); g.gain.value = vol; out.connect(g).connect(ctx.destination); noise = ctx.createBuffer(1, ctx.sampleRate * .4, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; };
 const env = (t, v, a, len) => { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(out); return g; };
 const tom = (m, t, len, type, v, { a = .008, cut, det = 0 } = {}) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = hz(m); o.detune.value = det; let g = env(t, v, a, len); if (cut) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; f.connect(g); g = f; } o.connect(g); o.start(t); o.stop(t + len + .02); };
 const chi = (t, v, len, type, f) => { const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(); s.buffer = noise; q.type = type; q.frequency.value = f; s.connect(q).connect(env(t, v, .002, len)); s.start(t); s.stop(t + len + .02); };
@@ -94,7 +94,7 @@ const FX = [
 ];
 const canta = {
   toca(set, f) { try { init(); ctx.resume(); } catch { return false; } on = new Set(set); cb = f; if (timer) return true; step = 0; next = ctx.currentTime + .06; timer = setInterval(() => { while (next < ctx.currentTime + .14) { const b = Math.floor(step / 16) % 4, s = step % 16; on.forEach(i => FX[i - 1]?.(b, s, next)); const k = step; setTimeout(() => cb?.(k % 64), Math.max(0, (next - ctx.currentTime) * 1000)); step++; next += S16; } }, 30); return true; },
-  para() { clearInterval(timer); timer = 0; cb = null; }, muda(set) { on = new Set(set); }, get a() { return !!timer; },
+  para() { clearInterval(timer); timer = 0; cb = null; }, muda(set) { on = new Set(set); }, vol(v) { vol = v; if (ganhoG) ganhoG.gain.value = v; }, get a() { return !!timer; },
   som(k) { try { init(); ctx.resume(); } catch { return; } const t = ctx.currentTime + .01; if (k === 'ok') [72, 76, 79, 84].forEach((m, i) => tom(m, t + i * .07, .22, 'triangle', .22)); if (k === 'no') [64, 60].forEach((m, i) => tom(m, t + i * .12, .2, 'triangle', .18)); if (k === 'tic') tom(88, t, .05, 'triangle', .08); if (k === 'uau') [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => tom(m, t + i * .08, .5, 'square', .07, { cut: 3000 })); }
 };
 window.Arte = { gente, boba, local, IDOLS, DJ, HAIR, FIT, ACC, PELE, canta };

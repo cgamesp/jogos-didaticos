@@ -8,7 +8,7 @@ def ext(n):
     if n<1000:return C[n//100]+(' e '+ext(n%100) if n%100 else '')
     m,r=divmod(n,1000);return ('mil' if m==1 else ext(m)+' mil')+((' e ' if r<=100 or r%100==0 else ' ')+ext(r) if r else '')
 ORD={'I':'primeiro','II':'segundo','III':'terceiro','IV':'quarto','VII':'sétimo'}
-ROM={'XII':12,'XIII':13,'XVII':17,'VIII':8,'IV':4,'X':10}
+ROM={'XX':20,'XIX':19,'XVIII':18,'XVI':16,'XV':15,'XIV':14,'XI':11,'I':1,'V':5,'XII':12,'XIII':13,'XVII':17,'VIII':8,'IV':4,'X':10}
 FEM='Catarina|Constança|Filipa|Isabel|Luísa|Maria|Teresa|Brites'
 # como se diz cada nome que a voz leria mal
 NOMES={'Este':'Êste','este':'êste','Estes':'Êstes','estes':'êstes','Neste':'Nêste','neste':'nêste','Nestes':'Nêstes','nestes':'nêstes','Esse':'Êsse','esse':'êsse','Esses':'Êsses','esses':'êsses','Nesse':'Nêsse','nesse':'nêsse','pressa':'préssa','Depressa':'Depréssa','depressa':'depréssa','Porque':'Purque','porque':'purque','corte inglesa':'côrte inglesa','Cortes':'Côrtes','gosto':'gósto','troço':'trôço','sobreiro':'subrêiro','queixou':'keixou','às':'ás','Às':'Ás','Ingleses':'Inglêses','ingleses':'inglêses','camponeses':'camponêses','quente':'quênte','quentes':'quêntes','quinze':'kinze','Quinze':'Kinze','Quem':'Queim','quem':'queim','Nari':'Nári','Tariq':'Tárik','Jabal':'Jábal','Bracara':'Brácara','Mondego':'Mondêgo','Restelo':'Restêlo','Arguim':'Arghim','Riba-Coa':'Riba-Côa','az-zulayj':'azuláij','Psst':'Psiu','Chhh':'Chiu','governo Silves':'govérno Silves','de cor':'de cór','suq':'suque','Mutamid':'Mutamíd'}

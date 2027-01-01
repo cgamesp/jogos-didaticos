@@ -1,0 +1,262 @@
+[
+ {
+  "v": "rosa",
+  "t": "A tempestade apagou o farol. Ainda bem que chegaste! Tu és a nova presidente da ilha."
+ },
+ {
+  "v": "rosa",
+  "t": "Vem aí uma família no barco e não tem onde dormir. Vamos construir-lhe uma casa?"
+ },
+ {
+  "v": "clara",
+  "t": "Uma casa só para nós! Obrigada, presidente."
+ },
+ {
+  "v": "tomas",
+  "t": "Dá para ver o mar do meu quarto! Posso ir explorar com o Floco?"
+ },
+ {
+  "v": "rosa",
+  "t": "Agora tens o mapa, a mochila e o caderno. Há mais gente à procura de casa nesta ilha."
+ },
+ {
+  "v": "tomas",
+  "t": "Vamos fazer um desfile até ao farol! Só que ninguém sabe como formar as filas."
+ },
+ {
+  "v": "tomas",
+  "t": "Ficou perfeito! Vou à frente com o tambor."
+ },
+ {
+  "v": "ines",
+  "t": "Encontrei uma arca antiga. Abre com um número secreto e só tenho estas pistas."
+ },
+ {
+  "v": "ines",
+  "t": "Abriu! Cá dentro estavam os planos do farol."
+ },
+ {
+  "v": "bea",
+  "t": "Desenhei um mapa do tesouro! Consegues seguir as minhas indicações sem te enganares?"
+ },
+ {
+  "v": "bea",
+  "t": "Encontraste! Era a minha caixa de conchas."
+ },
+ {
+  "v": "ines",
+  "t": "O meu ajudante fez as contas do portão, mas a porta não fecha. Onde é que ele se enganou?"
+ },
+ {
+  "v": "ines",
+  "t": "Era isso mesmo! Agora o portão já fecha."
+ },
+ {
+  "v": "rosa",
+  "t": "Hoje vem mais gente lanchar e a receita não chega. Ajudas-me a acertar a farinha?"
+ },
+ {
+  "v": "rosa",
+  "t": "Que cheirinho! Leva uma fatia, que bem mereces."
+ },
+ {
+  "v": "tomas",
+  "t": "A Rosa deu-me um bolo para dividir. Quero uma fatia que não seja nem grande de mais, nem pequena de mais."
+ },
+ {
+  "v": "tomas",
+  "t": "Boa! E ainda sobra para a Beatriz."
+ },
+ {
+  "v": "clara",
+  "t": "Vou à feira e quero gastar quase todo este dinheiro. O que é que ponho no cesto?"
+ },
+ {
+  "v": "clara",
+  "t": "Boas escolhas! O jantar está garantido."
+ },
+ {
+  "v": "rosa",
+  "t": "O barco trouxe duas promoções de farinha. Não me quero deixar enganar!"
+ },
+ {
+  "v": "rosa",
+  "t": "Bem me parecia! Nem sempre o cartaz maior é o melhor."
+ },
+ {
+  "v": "manuel",
+  "t": "Tenho aqui o mapa da ilha. Dá tempo de ir à serra buscar madeira antes do jantar?"
+ },
+ {
+  "v": "manuel",
+  "t": "Então vamos já, que o sol não espera."
+ },
+ {
+  "v": "manuel",
+  "t": "As cabras precisam de um cercado e eu já cortei a rede. Desenha-me o terreno."
+ },
+ {
+  "v": "manuel",
+  "t": "Olha como elas correm! Têm espaço de sobra."
+ },
+ {
+  "v": "manuel",
+  "t": "Pedi tecido para a vela e trouxeram-me o dobro! Alguém se enganou nas contas."
+ },
+ {
+  "v": "manuel",
+  "t": "Com a sobra faço uma vela para o barco do Joaquim."
+ },
+ {
+  "v": "tomas",
+  "t": "Estou a fazer uma grinalda de lanternas que cresce sempre da mesma maneira. Descobres a regra?"
+ },
+ {
+  "v": "tomas",
+  "t": "Agora já sei quantas lanternas tenho de pedir!"
+ },
+ {
+  "v": "bea",
+  "t": "Escrevi uma conta no meu diário, mas já não sei que história era. Ajudas-me a lembrar?"
+ },
+ {
+  "v": "bea",
+  "t": "Era essa! Vou já escrevê-la ao lado da conta."
+ },
+ {
+  "v": "ines",
+  "t": "Encontrei um cristal na mina com uma forma linda, mas só apontei metade das contas."
+ },
+ {
+  "v": "ines",
+  "t": "Vai direitinho para a exposição do cais!"
+ },
+ {
+  "v": "joaquim",
+  "t": "Estes rótulos andam todos trocados. Diz-me quais é que falam verdade."
+ },
+ {
+  "v": "joaquim",
+  "t": "Assim já ninguém se engana no armazém."
+ },
+ {
+  "v": "bea",
+  "t": "Passei a manhã a contar aves no cais. Fazes um gráfico com os meus registos?"
+ },
+ {
+  "v": "bea",
+  "t": "Ficou tão claro! Vamos pendurá-lo no cais."
+ },
+ {
+  "v": "joaquim",
+  "t": "Tenho consulta no continente e não posso chegar atrasado. Em que barco vou?"
+ },
+ {
+  "v": "joaquim",
+  "t": "Obrigado! Chego cedo e ainda bebo um café."
+ },
+ {
+  "v": "clara",
+  "t": "O jornal da ilha escreveu isto sobre as consultas da semana. Será tudo verdade?"
+ },
+ {
+  "v": "clara",
+  "t": "Vou pedir ao jornal que corrija a notícia."
+ },
+ {
+  "v": "tomas",
+  "t": "Sabes que já dei três voltas à ilha a correr?"
+ },
+ {
+  "v": "tomas",
+  "t": "O Floco é o cão mais rápido do mundo!"
+ },
+ {
+  "v": "tomas",
+  "t": "Quando for grande, quero ser faroleiro."
+ },
+ {
+  "v": "clara",
+  "t": "Aqui respira-se muito melhor do que na cidade."
+ },
+ {
+  "v": "clara",
+  "t": "Não te esqueças de beber água quando andas ao sol."
+ },
+ {
+  "v": "clara",
+  "t": "O Tomás não fala de outra coisa senão do farol."
+ },
+ {
+  "v": "bea",
+  "t": "Hoje vi uma garça no cais. Fica muito quietinha."
+ },
+ {
+  "v": "bea",
+  "t": "Ando a desenhar todas as árvores da ilha."
+ },
+ {
+  "v": "bea",
+  "t": "O meu avô conhece as estrelas pelo nome."
+ },
+ {
+  "v": "joaquim",
+  "t": "Mar calmo, vento de norte. Vai estar bom dia."
+ },
+ {
+  "v": "joaquim",
+  "t": "No meu tempo, o farol via-se do continente."
+ },
+ {
+  "v": "joaquim",
+  "t": "A minha neta desenha melhor do que os mapas."
+ },
+ {
+  "v": "rosa",
+  "t": "A farinha chegou, mas o forno está frio. Ajudas-me a acendê-lo?"
+ },
+ {
+  "v": "rosa",
+  "t": "Faz as contas da receita."
+ },
+ {
+  "v": "rosa",
+  "t": "Obrigada! Com a tua ajuda, a padaria não para."
+ },
+ {
+  "v": "manuel",
+  "t": "Um barco sem remos só vai para onde o vento quer. Vamos fazer dois?"
+ },
+ {
+  "v": "manuel",
+  "t": "Mede as tábuas da oficina."
+ },
+ {
+  "v": "manuel",
+  "t": "Obrigado! Agora já conseguimos tratar disto."
+ },
+ {
+  "v": "ines",
+  "t": "Ouvi ruídos debaixo da pedreira. Acho que a mina esconde uma passagem."
+ },
+ {
+  "v": "ines",
+  "t": "Calcula a posição das vigas."
+ },
+ {
+  "v": "ines",
+  "t": "Obrigada! A lanterna está como nova."
+ },
+ {
+  "v": "rosa",
+  "t": "Prometi levar pão ao faroleiro. Falta a última fornada."
+ },
+ {
+  "v": "manuel",
+  "t": "O casco precisa de uma última reparação."
+ },
+ {
+  "v": "ines",
+  "t": "A lanterna precisa de ser calibrada."
+ }
+]

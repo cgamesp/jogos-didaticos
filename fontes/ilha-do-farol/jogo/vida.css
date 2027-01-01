@@ -1,0 +1,30 @@
+/* Faixa de fala, menu, pedidos, mecanismos novos e fotografia */
+.guia #navs button:not(#make),.guia #stats,.guia #go,.guia #buttons button:not(#action),.guia #tipbar,.guia.semacao #action{display:none!important}
+.guia:not([data-guia=casa]) #make{display:none!important}
+.guia[data-guia=casa] #make,.pulsa{animation:pulsa 1s ease-in-out infinite alternate;background:#ffcf56!important;color:#2e2c36!important}
+.guia #objective span{font-size:15px;line-height:1.35;display:block;margin-top:6px;font-weight:600}
+@keyframes pulsa{to{transform:scale(1.1);box-shadow:0 0 0 7px #ffcf5655}}
+#navs #make,#navs button{min-width:104px}
+.cena #screen,.cena #labels{display:none!important}
+.faixa{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,92vw);background:#fffdf1;border:2px solid #214760;border-radius:22px;box-shadow:0 5px 0 #214760;padding:14px 20px;z-index:20;cursor:pointer;color:#193955;text-align:left}
+.faixa[hidden],.fotobar[hidden]{display:none}
+.faixa b{font:800 19px Georgia,serif;color:#126683}.faixa p{margin:4px 0 6px;font-size:18px;line-height:1.4;font-weight:600}.faixa span{display:block;text-align:right;font-weight:800;color:#176460;font-size:15px}
+.pin.pede{background:#ffcf56;color:#102e40;border-color:#fff3c9}.pin.pede:after{border-top-color:#ffcf56}
+.dito{display:flex;gap:12px;align-items:center;background:#eaf5f1;border-radius:18px;padding:12px 16px;font-size:18px;line-height:1.45}
+.ouvir{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid #214760;background:#fff;color:#126683;display:grid;place-items:center}
+.opms{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.opm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px!important;color:#14405a}.opm b{font-size:16px}.opm span{font-size:13px;font-weight:600;color:#3d6467;line-height:1.2}
+.varias{text-align:center;font-size:15px;color:#3d6467;font-weight:700;margin:8px 0!important}
+.corr{margin-top:12px}.linhas{padding:0;list-style:none}
+.mapaq svg,.cerca svg{display:block;width:100%;max-width:430px;margin:auto}.rel{stroke:#9dbd94;stroke-width:1.500;fill:none}.mapaq text{font:800 16px system-ui;fill:#193955}.toque{fill:transparent;cursor:pointer}.toque:hover{fill:#ffffff88}.toque:focus-visible{fill:#ffffffaa;outline:none;stroke:#126683;stroke-width:3}
+.mand{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:10px}.mand>div{text-align:center}.mand span{display:flex;align-items:center;gap:8px;margin-top:4px}.mand button{width:50px;height:46px;border:2px solid #214760;border-radius:13px;background:#ffe08a;font-size:23px;font-weight:900}.mand output{min-width:64px;font-size:20px;font-weight:900}
+.colu{display:flex;gap:10px;align-items:stretch;justify-content:center;margin-top:8px}.eixoy{display:flex;flex-direction:column;justify-content:space-between;height:238px;margin-top:-9px;font-size:14px;font-weight:800;text-align:right;width:24px}.cl0{flex:1;max-width:96px;text-align:center;font-size:14px;overflow-wrap:anywhere}
+.cv{height:220px;border-bottom:3px solid #214760;background:repeating-linear-gradient(0deg,#c6d6d4 0 1px,transparent 1px calc(100%/var(--m)));display:flex;align-items:flex-end;cursor:pointer;touch-action:none}.cv i{display:block;width:72%;margin:0 auto;background:#3c8fb0;border-radius:7px 7px 0 0;border:2px solid #214760;border-bottom:0}.cv.nao i{background:#f0a078}
+.regs{background:#f3efdf;border-radius:14px;padding:10px 14px;line-height:1.7;font-weight:700}.conta{text-align:center;font-size:24px}.jor th,.jor td{min-width:0!important;padding:6px 8px!important;font-size:14px!important;text-align:center}
+.campos.long .op{flex-direction:column;width:100%}.campos.long .op button{text-align:left;width:100%}
+.fotomodo #screen,.fotomodo #labels{display:none!important}
+.fotobar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:15;opacity:.9}.fotobar button{min-width:48px;height:48px;padding:0 14px;border-radius:24px;border:1px solid #ffffff80;background:#102e4099;color:#fff;font-weight:800;font-size:16px}.fotobar [data-k=tira]{width:72px;height:72px;border-radius:50%;border:4px solid #fff;padding:5px;background:#0003}.fotobar i{display:block;width:100%;height:100%;border-radius:50%;background:#fff}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:25}.flash.on{animation:clarao .45s ease-out}@keyframes clarao{0%{opacity:.95}to{opacity:0}}
+.guardou:after{content:'Guardada no álbum';position:fixed;left:50%;bottom:102px;transform:translateX(-50%);background:#102e40eb;color:#fff;border-radius:14px;padding:8px 16px;font-weight:800;z-index:16}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.album button{border:0;padding:4px 4px 12px;background:#fff;box-shadow:0 2px 7px #0003;border-radius:4px}.album img,.grande{width:100%;display:block;border-radius:3px}.guardar{display:inline-block;text-decoration:none;margin:0 8px 8px 0;width:auto!important}
+@media(max-width:700px){.opms{grid-template-columns:repeat(2,1fr)}#navs #make,#navs button{min-width:78px}.faixa{bottom:12px;padding:11px 15px}.faixa p{font-size:16px}.guia #objective{width:min(78vw,330px)!important}.guia #objective span{font-size:13px}.jor th,.jor td{font-size:12px!important;padding:5px 2px!important}}
+.fotomodo #jd-menu,.cena #jd-menu{display:none!important}

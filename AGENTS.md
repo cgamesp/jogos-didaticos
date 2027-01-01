@@ -1,6 +1,6 @@
 # Instruções para quem altera este repositório
 
-Três jogos web do 5.º ano, em uso. Partir sempre deste código; nunca recriar um jogo de raiz.
+Quatro jogos web do 5.º ano, em uso. Partir sempre deste código; nunca recriar um jogo de raiz.
 
 - `docs/` é o que o GitHub Pages publica, a partir de `main`. **Um envio para `main` chega logo à aluna**: testar antes.
 - `fontes/` é o código de cada jogo. Em Matemática, copiar `fontes/matematica/jogo/` para `docs/matematica/`. Nos outros, construir (ver abaixo).
@@ -26,6 +26,11 @@ JavaScript simples, sem passo de construção: abrir `jogo/index.html` num servi
 - Os pais podem dar corações no menu Pais; não contam para o bónus e a aluna vê o presente no mapa.
 - Sem painel de pais num link à parte.
 - Ficou de fora o que não está nas Aprendizagens Essenciais (técnica do m.d.c./m.m.c., fatores primos, minutos e segundos de grau, ângulos alternos internos, divisão de frações, perímetro do círculo). Juntar se a professora der.
+
+## Matemática: Ilha do Farol
+RPG 3D em `fontes/ilha-do-farol/jogo/`, sem passo de construção: copiar tudo para `docs/ilha-do-farol/`. `historias.js` tem os problemas com história (`HIST`), `vida.js` e `vida.css` o início guiado, habitantes, pedidos, som e fotografia. Progresso em `ilha-farol-rpg-2`; fotografias só no aparelho.
+- Cada tema mistura contas com problemas de outro tipo: erro do colega, mapa, gráfico, várias soluções.
+- Vozes em `vozes/`; passos em `vozes-ferr/LEIA.md`.
 
 ## Ciências: O Vale da Nascente Velha
 Conteúdo em `game/js/conteudo/r0.js` a `r4.js`; cenário em `cenario.js`, fichas em `natureza.js`, experiências em `experiencias.js`. Progresso em `valeNascente.v1`, chaves `regiao.missao.desafio`.

@@ -60,7 +60,7 @@ function colocar({etiquetas,alvos,tabuleiro,som,auto}){
 const tab_=()=>h('div','etqs');
 const msgCol=(r,n)=>r.bem?`${r.bem} de ${n} já ${plural(r.bem,'está no sítio certo','estão no sítio certo')}. ${plural(r.mal,'Falta corrigir uma','Faltam corrigir '+r.mal)}.`:'Ainda nenhuma está no sítio certo. Pensa outra vez.';
 
-const W={
+export const W={
 cat(d,c){const cols=d.cats.map(n=>{const cx=h('div','colc');return{el:h('div','col',h('h4','',c.f(n)),cx),caixa:cx,cap:0}}),t=tab_();
   const m=colocar({etiquetas:d.itens.map(([x,k])=>({txt:c.f(x),k,img:d.img?fotografar(x):null})),alvos:cols,tabuleiro:t,som:c.som});
   return{el:[t,h('div','cols c'+cols.length,cols.map(a=>a.el))],m,pronto:m.pronto,ver(){const r=m.verificar((e,a)=>cols.indexOf(a)===e.k);return{ok:!r.mal,msg:msgCol(r,m.it.length)}},como:'Toca numa etiqueta e depois no grupo certo. Também podes arrastar.',

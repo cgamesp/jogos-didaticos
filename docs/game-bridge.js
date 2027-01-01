@@ -42,9 +42,20 @@
   async function spend(item,amount){await sync();return j.api('player','spend_cosmetic',{item,amount})}
   window.JDGame={award,go,spend,balance:()=>j.loadQueue(id,game)?.balance||0,historyAll:q.history_all};
   document.addEventListener('DOMContentLoaded',()=>{
-    const bar=document.createElement('div');bar.style.cssText='position:fixed;bottom:8px;left:8px;z-index:2147483640;display:flex;align-items:center;gap:6px;max-width:95vw;background:#142b36;color:white;border:1px solid #fff9;border-radius:12px;padding:5px;font:600 12px system-ui;box-shadow:0 2px 8px #0005';
-    for(const [label,target] of [['Jogos',''],['♥ Loja','#loja'],['Pais','#pais']]){const b=document.createElement('button');b.textContent=label;b.style.cssText='padding:8px;border-radius:7px;border:0;background:#f7f5e9;color:#142b36;font:inherit;cursor:pointer';b.onclick=()=>go(target);bar.append(b)}
-    status=document.createElement('span');status.textContent='Conta ligada';status.setAttribute('role','status');bar.append(status);document.body.append(bar);
+    // Botão pequeno que abre o menu do portal. Nos jogos 3D fica a meio da margem, longe do comando de andar (canto inferior esquerdo) e dos painéis de cima.
+    const bar=document.createElement('div'),abre=document.createElement('button'),menu=document.createElement('div');
+    bar.id='jd-menu';bar.style.cssText='position:fixed;left:max(8px,env(safe-area-inset-left));'+(game==='matematica'?'bottom:8px;':'top:40%;')+'z-index:2147483640;display:flex;align-items:center;gap:6px;max-width:95vw;font:600 13px system-ui';
+    abre.type='button';abre.textContent='☰';abre.setAttribute('aria-label','Abrir menu: jogos, loja e pais');abre.setAttribute('aria-expanded','false');
+    abre.style.cssText='width:44px;height:44px;border-radius:12px;border:1px solid #fff9;background:#142b36d9;color:#fff;font:700 20px system-ui;cursor:pointer;flex:none';
+    menu.style.cssText='display:none;align-items:center;gap:6px;background:#142b36;color:#fff;border:1px solid #fff9;border-radius:12px;padding:5px;box-shadow:0 2px 8px #0005';
+    const mostra=v=>{menu.style.display=v?'flex':'none';abre.setAttribute('aria-expanded',String(v))};
+    abre.onclick=()=>mostra(menu.style.display==='none');
+    for(const [label,target] of [['Jogos',''],['♥ Loja','#loja'],['Pais','#pais']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:10px 12px;min-height:44px;border-radius:8px;border:0;background:#f7f5e9;color:#142b36;font:inherit;cursor:pointer';b.onclick=()=>go(target);menu.append(b)}
+    // O estado continua num só elemento; se não for "a guardar" nem "guardado", o menu abre para a mensagem ser vista.
+    const estado=document.createElement('span');estado.setAttribute('role','status');estado.textContent='Conta ligada';menu.append(estado);
+    status={get textContent(){return estado.textContent},set textContent(t){if(estado.textContent===t)return;estado.textContent=t;if(!/^(A guardar|Guardado|Conta ligada)/.test(t))mostra(true)}};
+    document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target)&&/^(A guardar|Guardado|Conta ligada)/.test(estado.textContent))mostra(false)},true);
+    bar.append(abre,menu);document.body.append(bar);
     window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.hidden)sync()});setInterval(sync,10000);
   });
 })();

@@ -4,7 +4,7 @@ import {MOMENTOS} from './conteudo/momentos.js';
 export {NIVEIS};
 export const niv=id=>NIVEIS.find(n=>n.id===id),ind=n=>NIVEIS.indexOf(n);
 const CHAVE='fioDoTempo.v1';
-const novo=()=>({v:1,menina:'',cao:'',nivel:'mapa',des:{},mis:{},ini:{},enig:{},col:{},vis:{},prova:{},pn:{},con:0,ganhas:0,usa:{},tem:{},tempo:0,pos:null,fim:0,todas:true,todasBase:1,floco:1,ecos:0,mom:{},obs:{},dias:[],caoBranco:1,op:{som:true,musica:true,voz:true,legenda:true,eco:true,qual:'auto'}});
+const novo=()=>({v:1,menina:'',cao:'',nivel:'mapa',des:{},mis:{},ini:{},enig:{},col:{},vis:{},prova:{},pn:{},con:0,ganhas:0,usa:{},tem:{},tempo:0,pos:null,fim:0,todas:true,todasBase:1,floco:1,ecos:0,mom:{},obs:{},dias:[],imp:{},caoBranco:1,op:{som:true,musica:true,voz:true,legenda:true,eco:true,qual:'auto'}});
 export let S=novo();if(window.JDGame)S.todas=JDGame.historyAll;
 export function carregar(){try{const t=localStorage.getItem(CHAVE);if(t){const o=JSON.parse(t);if(o&&o.v===1){S=juntar(o);if(window.JDGame)S.todas=JDGame.historyAll;if(!niv(S.nivel))S.nivel='mapa';return !!S.menina}}}catch{}return false}
 // progresso antigo: o cão passa a chamar-se Floco uma vez; o cão volta a ser branco uma vez (a cor escolhida depois disso fica) e todas as épocas ficam abertas uma vez (se depois as fecharem nos Pais, fica fechado)
@@ -26,20 +26,20 @@ export const prontas=n=>missaoAtual(n)<0;
 export const passou=n=>!!S.prova[n.id];
 export const aberto=n=>{const i=ind(n);return i===0||S.todas||passou(NIVEIS[i-1])||!!S.vis[n.id]};
 export const fios=()=>NIVEIS.filter(passou);
-export const totD=NIVEIS.reduce((a,n)=>a+n.missoes.reduce((b,m)=>b+m.des.length,0)+n.enigmas.length+n.rel.length+(MOMENTOS[n.id]?MOMENTOS[n.id].des.length:0),0);
+export const totD=NIVEIS.reduce((a,n)=>a+n.missoes.reduce((b,m)=>b+m.des.length,0)+n.enigmas.length+n.rel.length+1+(MOMENTOS[n.id]?MOMENTOS[n.id].des.length:0),0);
 export const nD=()=>Object.keys(S.des).length;
 const NIV=[[0,'Aprendiz do tempo'],[12,'Olhar curioso'],[40,'Pés na estrada'],[80,'Leitora de vestígios'],[130,'Viajante dos séculos'],[185,'Cronista'],[250,'Mestra do tear'],[295,'Guardiã do Fio']];
 export const nivel=(n=nD())=>{let i=0;while(NIV[i+1]&&n>=NIV[i+1][0])i++;const a=NIV[i][0],b=NIV[i+1]?NIV[i+1][0]:totD;return{i,nome:NIV[i][1],p:Math.min(1,(n-a)/(b-a))}};
 export const premio=t=>t===1?3:t===2?2:1;
 // guarda a primeira resolução; nas revisões, uma resposta certa à primeira limpa a dificuldade
 export function registar(id,t,s,extra=0){if(S.des[id]){if(t===1&&S.des[id].t>1)S.des[id].ok=1;guardar();return 0}const b=extra||premio(t);S.des[id]={t,s:Math.round(s),d:hoje()};S.con+=b;S.ganhas+=b;window.JDGame?.award("des:"+id,b);guardar();return b}
-export function* todos(){for(const n of NIVEIS){for(let m=0;m<n.missoes.length;m++)for(let d=0;d<n.missoes[m].des.length;d++)yield{r:n,m,d,id:idD(n,m,d),des:n.missoes[m].des[d]};for(const e of n.enigmas)yield{r:n,e,id:e.id,des:e.d};for(let i=0;i<n.rel.length;i++)yield{r:n,i,id:idR(n,i),des:n.rel[i]};const M=MOMENTOS[n.id];if(M)for(let k=0;k<M.des.length;k++)yield{r:n,k,id:idK(n,k),des:M.des[k]}}}
+export function* todos(){for(const n of NIVEIS){for(let m=0;m<n.missoes.length;m++)for(let d=0;d<n.missoes[m].des.length;d++)yield{r:n,m,d,id:idD(n,m,d),des:n.missoes[m].des[d]};for(const e of n.enigmas)yield{r:n,e,id:e.id,des:e.d};for(let i=0;i<n.rel.length;i++)yield{r:n,i,id:idR(n,i),des:n.rel[i]};const M=MOMENTOS[n.id];if(M)for(let k=0;k<M.des.length;k++)yield{r:n,k,id:idK(n,k),des:M.des[k]};yield{r:n,k:'i',imp:1,id:n.imp.id,des:n.imp.d}}}
 export const dificil=id=>{const q=S.des[id];return!!q&&q.t>1&&!q.ok};
 const mist=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const RAP=new Set(['uma','num','esc','vf','sel']);
 // próxima pergunta rápida do «Eco do tempo»: primeiro as novas da época, depois revisões
 let ultimos=[];
-export function eco(n){const L=[...todos()].filter(q=>RAP.has(q.des.t)&&!ultimos.includes(q.id));const i=ind(n);
+export function eco(n){const L=[...todos()].filter(q=>RAP.has(q.des.t)&&!(q.imp&&!S.des[q.id])&&!ultimos.includes(q.id));const i=ind(n);
   const novas=L.filter(q=>q.r===n&&q.i!=null&&!S.des[q.id]),dif=L.filter(q=>ind(q.r)<=i&&dificil(q.id)),feitas=L.filter(q=>ind(q.r)<=i&&S.des[q.id]);
   const g=novas.length&&(Math.random()<.7||!dif.length)?novas:dif.length?mist(dif):feitas.length?mist(feitas):novas;const q=g[0];if(q){ultimos.push(q.id);if(ultimos.length>8)ultimos.shift()}return q}
 // perguntas da «Prova do Tempo»
